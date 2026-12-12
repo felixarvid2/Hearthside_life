@@ -5,6 +5,7 @@ import type { Appearance, Hex, LifeStage, OutfitCategory } from '../../core/type
 import { OUTFIT_CATEGORIES } from '../../core/types';
 import type { ContentDB } from '../../content/types';
 import { findBody, findFacialHair, findGarment, findHair, presetsFor } from './manifest';
+import { underwearStyle } from './underwear';
 import { conflicts } from './restrictions';
 import { applyStageRules, defaultHairFor, defaultOutfitFor, partAllowedForStage } from './stageRules';
 import { MODULAR_LOOK_VERSION, MODULAR_SLOTS } from './types';
@@ -70,6 +71,10 @@ function readLook(r: Record<string, unknown>, version: 1 | 2): ModularLook | nul
     for (const [k, n] of Object.entries(r.morphs)) { if (typeof n !== 'number' || !Number.isFinite(n)) return null; morphs[k] = n; }
   }
   const out: ModularLook = { v: MODULAR_LOOK_VERSION, bodyId: r.bodyId, hairId: (r.hairId as string | null | undefined) ?? null, facialHairId: version === 2 ? ((r.facialHairId as string | null | undefined) ?? null) : null, outfits, colors: { skin: c.skin, eyes: c.eyes, hair: c.hair, garments }, morphs };
+  if (isRec(r.underwear) && isHex(r.underwear.color)) {
+    const style = underwearStyle(r.underwear.id);
+    if (style) out.underwear = { id: style.id, color: r.underwear.color };
+  }
   if (typeof r.seed === 'number' && Number.isFinite(r.seed)) out.seed = r.seed;
   return out;
 }

@@ -14,7 +14,7 @@ const set = (s: string): ReadonlySet<string> => new Set(s.split(/\s+/).filter(Bo
 /** Garments of a baby (a plain set; no shoes, no accessories). */
 const BABY_GARMENTS = set('romper sundress dress_tshirt dungaree_shorts overalls tshirt_crew tee_scoop tee_cap longsleeve_scoop sweater_crew hoodie_pullover shorts_mid shorts_short joggers sweatpants leggings trousers_straight cardigan');
 /** Garments of a toddler: the baby's, plus shoes, a coat, a hat and a scarf. */
-const TODDLER_GARMENTS = set(`${[...BABY_GARMENTS].join(' ')} boilersuit jumpsuit pinafore_dress skirt_aline raglan_tee tee_long henley windbreaker raincoat puffer sneakers_low sandals rain_boots slippers beanie sun_hat bucket_hat cap_baseball headband scarf`);
+const TODDLER_GARMENTS = set(`${[...BABY_GARMENTS].join(' ')} star_pyjamas sunset_tee cloud_knit citrus_dress boilersuit jumpsuit pinafore_dress skirt_aline raglan_tee tee_long henley windbreaker raincoat puffer sneakers_low sandals rain_boots slippers beanie sun_hat bucket_hat cap_baseball headband scarf`);
 /** Cuts and kinds children do not wear. */
 const NOT_FOR_CHILDREN = set(`camisole halter_top tube_top sport_bra_top off_shoulder_long off_shoulder_top tank_crop tee_crop sweater_crop hoodie_crop wrap_top peplum_top
   hot_pants skirt_mini skirt_pencil jeans_low_rise bike_shorts culottes cocktail_dress gown dress_slip dress_sheath dress_off_shoulder dress_wrap bodysuit blazer trench_coat waistcoat
@@ -76,6 +76,7 @@ export function applyStageRules(look: ModularLook, m: ModularManifest, stage: Li
   const issues: string[] = [];
   if (!isYoungStage(stage)) return { look, issues };
   const out = structuredClone(look);
+  delete out.underwear;
   if (out.facialHairId !== null) { issues.push(`Facial hair '${out.facialHairId}' is not for a ${stage}; dropped.`); out.facialHairId = null; }
   if (out.hairId !== null && !partAllowedForStage('hair', out.hairId, stage)) {
     issues.push(`Hairstyle '${out.hairId}' is not for a ${stage}; replaced.`);

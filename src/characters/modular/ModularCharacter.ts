@@ -13,6 +13,8 @@ import { Animator } from '../animation';
 import { CHILD_MOTION_BONES, CRADLE_PAIRS, CURL_BONES, RECLINE_LEAN, STANCE_BONES, STOOP_BONES, aimBone, applyChildMotion, applyCradle, applyCurl, applyStance, applyStoop, bindBones, rotateInModel, stageLook } from '../stagePose';
 import type { BindBone } from '../stagePose';
 import type { ModularAssetCache } from './cache';
+import { ADULT_STAGES } from '../names';
+import { underwearStyle } from './underwear';
 import { tailor, lineShirt, setLining } from './fabric';
 import { shadeLocks, softenFace } from './face';
 import { outfitFor, resolveLook } from './look';
@@ -29,6 +31,8 @@ type PartKey = ModularSlot | 'hair' | 'facialHair';
 interface BodyInstance {
   youth: { value: number };
   lining: THREE.Vector4;
+  baseLayer: THREE.Vector4;
+  garmentFit: THREE.Vector2;
   def: BodyPresetDef;
   rig: RigProfile;
   url: string;
@@ -207,13 +211,14 @@ function patchSkin(mat: THREE.Material): void {
 }
 
 /** Tints the iris of a textured eye material with `uniform.value` (linear): the texel's luminance sets the brightness. */
-function patchIris(mat: THREE.Material, iris: NonNullable<BodyPresetDef['iris']>, uniform: { value: THREE.Color }): void {
+function patchIris(mat: THREE.Material, iris: NonNullable<BodyPresetDef['iris']>, uniform: { value: THREE.Color }, youth: { value: number }): void {
   const f = (n: number) => n.toFixed(5);
   const [cx, cy] = iris.center;
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uIrisColor = uniform;
+    shader.uniforms.uYoungEye = youth;
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'uniform vec3 uIrisColor;\nvoid main() {')
+      .replace('void main() {', 'uniform vec3 uIrisColor; uniform float uYoungEye;\nvoid main() {')
       .replace('#include <map_fragment>', `#include <map_fragment>
   #ifdef USE_MAP
   {
@@ -226,6 +231,11 @@ function patchIris(mat: THREE.Material, iris: NonNullable<BodyPresetDef['iris']>
     vec3 tint = uIrisColor * min(irisLum / ${f(iris.refLuminance)}, 1.6) * (1.0 - 0.62 * ring);
     float highlight = smoothstep(0.25, 0.8, irisLum);
     diffuseColor.rgb = mix(diffuseColor.rgb, mix(tint, vec3(1.0), highlight), irisMask);
+    // A soft warm sclera and a small upper catchlight lift deep-set eyes.
+    vec2 pupil = (vMapUv - vec2(${f(cx)}, ${f(cy)})) / ${f(iris.radius)};
+    float white = smoothstep(0.94,1.08,length(pupil));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95,0.87,0.78), uYoungEye * white * 0.42);
+    diffuseColor.rgb += uYoungEye * 0.48 * (1.0 - smoothstep(0.05,0.14,length(pupil-vec2(0.27,0.31))));
   }
   #endif`);
   };
@@ -621,6 +631,14 @@ export class ModularCharacter {
   private refreshAppearance(): void {
     const body = this.body;
     if (!body) return;
+    const bottom = this.garments.get('bottom')?.def as GarmentDef | undefined;
+    body.garmentFit.set(this.garments.has('outer') ? 1 : 0, bottom?.tags?.includes('skirt') ? 1 : 0);
+    const layer = this.look.underwear;
+    const style = layer && ADULT_STAGES.includes(this.stage) && underwearStyle(layer.id);
+    if (style && layer) {
+      const color = hexColor(layer.color);
+      body.baseLayer.set(color.r, color.g, color.b, style.cut);
+    } else body.baseLayer.w = 0;
     const suit = this.garments.get('full');
     const fabric = suit && (suit.def as GarmentDef).colorRegions[0];
     const tint = suit && fabric && (this.look.colors.garments[suit.id]?.[fabric.id] ?? fabric.default);
@@ -652,7 +670,7 @@ export class ModularCharacter {
     this.refreshSkinMap(body);
     for (const e of body.eyes) hexColor(this.look.colors.eyes, e.uniform.value);
     const hairColor = hexColor(this.look.colors.hair);
-    const browTint = hairColor.clone().lerp(skin, body.youth.value * (this.stage === 'baby' ? 0.36 : 0.18));
+    const browTint = hairColor.clone().lerp(skin, body.youth.value * (this.stage === 'baby' ? 0.57 : 0.32));
     for (const m of body.brows) (m as THREE.MeshStandardMaterial).color?.copy(browTint);
 
     for (const p of this.garments.values()) {
@@ -772,10 +790,11 @@ export class ModularCharacter {
       const { geometry, hidden } = ownGeometry(mesh.geometry);
       mesh.geometry = geometry;
       const region = (BODY_REGIONS as readonly string[]).includes(group.slice(5)) ? (group.slice(5) as BodyRegion) : null;
-      const shapeFace = region === 'head' && !Array.isArray(mesh.material) ? softenFace(geometry, def, mesh.material.name) : undefined;
+      const shapeFace = region === 'head' && !Array.isArray(mesh.material) ? softenFace(geometry, def, mesh.material.name, mesh.morphTargetDictionary?.young) : undefined;
       return { mesh, key, region, geometry, hidden, shapeFace };
     });
     const youth = { value: 0 }, lining = new THREE.Vector4(0, 0, 0, 0);
+    const baseLayer = new THREE.Vector4(0, 0, 0, 0);
     for (const { mat } of skin) {
       // The shipped GLBs omit metallicFactor, which glTF defaults to solid metal.
       const surface = mat as THREE.MeshStandardMaterial;
@@ -783,7 +802,7 @@ export class ModularCharacter {
       surface.roughness = 0.78;
       surface.normalScale?.multiplyScalar(0.32);
       patchSkin(mat);
-      lineShirt(mat, def, youth, lining);
+      lineShirt(mat, def, youth, lining, baseLayer);
     }
     const eyes: BodyInstance['eyes'] = [];
     if (def.iris) {
@@ -791,7 +810,7 @@ export class ModularCharacter {
         for (const c of cloned.values()) {
           if (c.name !== name || !(c as THREE.MeshStandardMaterial).map) continue;
           const uniform = { value: new THREE.Color() };
-          patchIris(c, def.iris, uniform);
+          patchIris(c, def.iris, uniform, youth);
           eyes.push({ mat: c, uniform });
         }
       }
@@ -815,7 +834,7 @@ export class ModularCharacter {
     const pelvis = bones.get('pelvis');
     this.body = {
       def, rig: this.manifest.rigs.find((r) => r.id === def.rig) as RigProfile, url, scene, bones, inverses, regions, meshes, skeletons,
-      materials: [...cloned.values()], skin, eyes, brows, masked, youth, lining,
+      materials: [...cloned.values()], skin, eyes, brows, masked, youth, lining, baseLayer, garmentFit: new THREE.Vector2(),
       youngSkin: { pending: new Set(), adult: new Map(skin.map((x) => [x.mat, (x.mat as THREE.MeshStandardMaterial).map ?? null])), maps: new Map() }, crownAboveHead: Math.max(0.1, def.height - headY),
       stageRig: new StageRig(bones, def.height), cradleBind, calfBind, pelvisLength: pelvis ? pelvis.position.length() : 0,
     };
@@ -853,7 +872,7 @@ export class ModularCharacter {
     const skeletons: THREE.Skeleton[] = [];
     const ownMat = (m: THREE.Material) => {
       const c = m.clone();
-      if ('slot' in def) tailor(c, def, body.def, body.youth);
+      if ('slot' in def) tailor(c, def, body.def, body.youth, body.garmentFit);
       materials.push(c);
       return c;
     };

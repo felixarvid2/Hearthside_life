@@ -13,13 +13,15 @@ const landmarks = new Map([
  * lashes share the brow primitive, so move the skin and hair with the same falloff.
  * Only positions are private here. Preserve the authored normals at UV seams and
  * the vertex order used by morphs, skin weights and clothing masks. */
-export function softenFace(g: THREE.BufferGeometry, body: BodyPresetDef, material: string): ((stage: LifeStage) => void) | undefined {
+export function softenFace(g: THREE.BufferGeometry, body: BodyPresetDef, material: string, youngIndex?: number): ((stage: LifeStage) => void) | undefined {
   const face = landmarks.get(body.base ?? body.id);
   if (!face || !g.morphTargetsRelative) return;
   const brow = body.browMaterials?.includes(material);
   const eyes = body.eyeMaterials?.includes(material);
   if (!brow && !eyes && !body.skinMaterials.includes(material)) return;
-  const p = g.getAttribute('position').clone();
+  const source = g.getAttribute('position');
+  const young = youngIndex === undefined ? undefined : g.morphAttributes.position?.[youngIndex];
+  const p = source.clone();
   const { smoothstep } = THREE.MathUtils;
   if (!eyes) for (let i = 0; i < p.count; i++) {
     const x = Math.abs(p.getX(i)), y = p.getY(i), z = p.getZ(i);
@@ -50,14 +52,31 @@ export function softenFace(g: THREE.BufferGeometry, body: BodyPresetDef, materia
       const nose = (1 - smoothstep(ax, 0.008, 0.027)) * (1 - smoothstep(Math.abs(dy + 0.043), 0.009, 0.031));
       const eyeLine = 1 - smoothstep(Math.abs(dy), 0.018, 0.124);
       const chin = smoothstep(-dy, 0.059, 0.115);
-      const arch = brow ? smoothstep(dy, 0.011, 0.022) * (0.023 - dy) * 0.76 : 0;
+      // The eyebrow and lash islands share a material. Fit the brow to a
+      // low, rounded arch in the final young shape, avoiding the lash line.
+      const offset = young?.getY(i) ?? 0;
+      const isArch = brow && (source.getY(i) + offset > face.eye + 0.008 || ax < 0.016);
+      if (isArch) {
+        const t = (ax - 0.035) / 0.028;
+        const center = face.eye + 0.026 - 0.005 * t * t;
+        const lifted = y + offset;
+        const amount = Math.min(1, k * 1.65);
+        const target = center + (lifted - center) * (body.frame === 'a' ? 0.43 : 0.63);
+        p.setXYZ(i, x, y + amount * (target - lifted) - 0.015*k, z + 0.0025 * amount);
+        continue;
+      }
       const smile = smoothstep(ax, 0.005, 0.026) * (1 - smoothstep(ax, 0.028, 0.05))
         * (1 - smoothstep(Math.abs(y - face.mouth), 0.002, 0.024));
       const lid = (1 - smoothstep(Math.abs(ax - face.center), 0.005, 0.025))
         * (1 - smoothstep(Math.abs(dy), 0.006, 0.02));
-      p.setXYZ(i, x * (1 + front * 0.04 * cheek),
-        y + front * (0.004 * chin - 0.016 * eyeLine + arch + 0.0016 * smile + dy * 0.13 * lid),
-        z + front * (0.003 * cheek - 0.008 * nose - 0.003 * chin));
+      // Spread the roundness along the lower jaw, keeping the temple
+      // and the hairline in place. Blend out towards the neck seam.
+      const jaw = smoothstep(-dy, 0.05, 0.119) * (1 - smoothstep(ax, 0.062, 0.10));
+      const lip = (1 - smoothstep(ax, 0.013, 0.044))
+        * (1 - smoothstep(Math.abs(y - face.mouth), 0.006, 0.027));
+      p.setXYZ(i, x * (1 + front * (0.019 * cheek + 0.26 * jaw - 0.09 * lip)),
+        y + front * (0.008 * chin - 0.014 * eyeLine + 0.0012 * smile + dy * 0.26 * lid),
+        z + front * (0.003 * cheek - 0.009 * nose - 0.004 * chin - 0.001 * lip));
     }
     p.needsUpdate = true;
   };

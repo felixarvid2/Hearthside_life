@@ -9626,6 +9626,563 @@
     "face2"
    ],
    "thumbnail": "thumbs/hoodie_up.webp"
+  },
+  {
+   "id": "sunset_tee",
+   "label": "Sunset box tee",
+   "category": "top",
+   "slot": "top",
+   "files": {
+    "ubc_male": "garments/sunset_tee__ubc_male.glb",
+    "ubc_female": "garments/sunset_tee__ubc_female.glb",
+    "ubc_male_lean": "garments/sunset_tee__ubc_male.glb",
+    "ubc_female_slim": "garments/sunset_tee__ubc_female.glb"
+   },
+   "covers": {
+    "ubc_male": "garments/sunset_tee__ubc_male.cover.json",
+    "ubc_female": "garments/sunset_tee__ubc_female.cover.json",
+    "ubc_male_lean": "garments/sunset_tee__ubc_male.cover.json",
+    "ubc_female_slim": "garments/sunset_tee__ubc_female.cover.json"
+   },
+   "rig": "ual-standard",
+   "hides": [],
+   "layer": 1,
+   "conflicts": [
+    "full"
+   ],
+   "colorRegions": [
+    {
+     "id": "main",
+     "label": "Main",
+     "materials": [
+      "M_TeeElbow"
+     ],
+     "default": "#245963",
+     "palette": [
+      "#245963",
+      "#d8934a",
+      "#a44656",
+      "#2c6967",
+      "#405180",
+      "#674676",
+      "#eee1c8",
+      "#39353d"
+     ]
+    }
+   ],
+   "source": "tools/characters/tailor.mjs",
+   "license": "CC0 1.0 - Hearthside original (cut design on the body-shell finish, in Blender on Quaternius CC0 bodies)",
+   "tags": [
+    "tee"
+   ],
+   "followsMorphs": [
+    "weight",
+    "young",
+    "build2"
+   ],
+   "thumbnail": "thumbs/sunset_tee.webp"
+  },
+  {
+   "id": "league_jersey",
+   "label": "League jersey",
+   "category": "top",
+   "slot": "top",
+   "files": {
+    "ubc_male": "garments/league_jersey__ubc_male.glb",
+    "ubc_female": "garments/league_jersey__ubc_female.glb",
+    "ubc_male_lean": "garments/league_jersey__ubc_male.glb",
+    "ubc_female_slim": "garments/league_jersey__ubc_female.glb"
+   },
+   "covers": {
+    "ubc_male": "garments/league_jersey__ubc_male.cover.json",
+    "ubc_female": "garments/league_jersey__ubc_female.cover.json",
+    "ubc_male_lean": "garments/league_jersey__ubc_male.cover.json",
+    "ubc_female_slim": "garments/league_jersey__ubc_female.cover.json"
+   },
+   "rig": "ual-standard",
+   "hides": [],
+   "layer": 1,
+   "conflicts": [
+    "full"
+   ],
+   "colorRegions": [
+    {
+     "id": "main",
+     "label": "Main",
+     "materials": [
+      "M_RugbyTop"
+     ],
+     "default": "#993e41",
+     "palette": [
+      "#993e41",
+      "#d8934a",
+      "#a44656",
+      "#2c6967",
+      "#405180",
+      "#674676",
+      "#eee1c8",
+      "#39353d"
+     ]
+    }
+   ],
+   "source": "tools/characters/tailor.mjs",
+   "license": "CC0 1.0 - Hearthside original (cut design on the body-shell finish, in Blender on Quaternius CC0 bodies)",
+   "tags": [
+    "sweater",
+    "sport",
+    "long"
+   ],
+   "followsMorphs": [
+    "weight",
+    "young",
+    "build2"
+   ],
+   "thumbnail": "thumbs/league_jersey.webp"
+  },
+  {
+   "id": "cloud_knit",
+   "label": "Cloud pullover",
+   "category": "top",
+   "slot": "top",
+   "files": {
+    "ubc_male": "garments/cloud_knit__ubc_male.glb",
+    "ubc_female": "garments/cloud_knit__ubc_female.glb",
+    "ubc_male_lean": "garments/cloud_knit__ubc_male.glb",
+    "ubc_female_slim": "garments/cloud_knit__ubc_female.glb"
+   },
+   "covers": {
+    "ubc_male": "garments/cloud_knit__ubc_male.cover.json",
+    "ubc_female": "garments/cloud_knit__ubc_female.cover.json",
+    "ubc_male_lean": "garments/cloud_knit__ubc_male.cover.json",
+    "ubc_female_slim": "garments/cloud_knit__ubc_female.cover.json"
+   },
+   "rig": "ual-standard",
+   "hides": [],
+   "layer": 1,
+   "conflicts": [
+    "full"
+   ],
+   "colorRegions": [
+    {
+     "id": "main",
+     "label": "Main",
+     "materials": [
+      "M_Sweatshirt"
+     ],
+     "default": "#6980a2",
+     "palette": [
+      "#6980a2",
+      "#d8934a",
+      "#a44656",
+      "#2c6967",
+      "#405180",
+      "#674676",
+      "#eee1c8",
+      "#39353d"
+     ]
+    }
+   ],
+   "source": "tools/characters/tailor.mjs",
+   "license": "CC0 1.0 - Hearthside original (cut design on the body-shell finish, in Blender on Quaternius CC0 bodies)",
+   "tags": [
+    "sweater",
+    "sport"
+   ],
+   "followsMorphs": [
+    "weight",
+    "young",
+    "build2"
+   ],
+   "thumbnail": "thumbs/cloud_knit.webp"
+  },
+  {
+   "id": "sailor_blouse",
+   "label": "Sailor blouse",
+   "category": "top",
+   "slot": "top",
+   "files": {
+    "ubc_male": "garments/sailor_blouse__ubc_male.glb",
+    "ubc_female": "garments/sailor_blouse__ubc_female.glb",
+    "ubc_male_lean": "garments/sailor_blouse__ubc_male.glb",
+    "ubc_female_slim": "garments/sailor_blouse__ubc_female.glb"
+   },
+   "covers": {
+    "ubc_male": "garments/sailor_blouse__ubc_male.cover.json",
+    "ubc_female": "garments/sailor_blouse__ubc_female.cover.json",
+    "ubc_male_lean": "garments/sailor_blouse__ubc_male.cover.json",
+    "ubc_female_slim": "garments/sailor_blouse__ubc_female.cover.json"
+   },
+   "rig": "ual-standard",
+   "hides": [],
+   "layer": 1,
+   "conflicts": [
+    "full"
+   ],
+   "colorRegions": [
+    {
+     "id": "main",
+     "label": "Main",
+     "materials": [
+      "M_BlouseLong"
+     ],
+     "default": "#354364",
+     "palette": [
+      "#354364",
+      "#d8934a",
+      "#a44656",
+      "#2c6967",
+      "#405180",
+      "#674676",
+      "#eee1c8",
+      "#39353d"
+     ]
+    }
+   ],
+   "source": "tools/characters/tailor.mjs",
+   "license": "CC0 1.0 - Hearthside original (cut design on the body-shell finish, in Blender on Quaternius CC0 bodies)",
+   "tags": [
+    "blouse",
+    "long"
+   ],
+   "followsMorphs": [
+    "weight",
+    "young",
+    "build2"
+   ],
+   "thumbnail": "thumbs/sailor_blouse.webp"
+  },
+  {
+   "id": "trail_cargos",
+   "label": "Trail cargos",
+   "category": "bottom",
+   "slot": "bottom",
+   "files": {
+    "ubc_male": "garments/trail_cargos__ubc_male.glb",
+    "ubc_female": "garments/trail_cargos__ubc_female.glb",
+    "ubc_male_lean": "garments/trail_cargos__ubc_male.glb",
+    "ubc_female_slim": "garments/trail_cargos__ubc_female.glb"
+   },
+   "covers": {
+    "ubc_male": "garments/trail_cargos__ubc_male.cover.json",
+    "ubc_female": "garments/trail_cargos__ubc_female.cover.json",
+    "ubc_male_lean": "garments/trail_cargos__ubc_male.cover.json",
+    "ubc_female_slim": "garments/trail_cargos__ubc_female.cover.json"
+   },
+   "rig": "ual-standard",
+   "hides": [],
+   "layer": 1,
+   "conflicts": [
+    "full"
+   ],
+   "colorRegions": [
+    {
+     "id": "main",
+     "label": "Main",
+     "materials": [
+      "M_JeansStraight"
+     ],
+     "default": "#647353",
+     "palette": [
+      "#647353",
+      "#d8934a",
+      "#a44656",
+      "#2c6967",
+      "#405180",
+      "#674676",
+      "#eee1c8",
+      "#39353d"
+     ]
+    }
+   ],
+   "source": "tools/characters/tailor.mjs",
+   "license": "CC0 1.0 - Hearthside original (cut design on the body-shell finish, in Blender on Quaternius CC0 bodies)",
+   "tags": [
+    "jeans"
+   ],
+   "followsMorphs": [
+    "weight",
+    "young",
+    "build2"
+   ],
+   "thumbnail": "thumbs/trail_cargos.webp"
+  },
+  {
+   "id": "pleated_skirt",
+   "label": "Pleated skirt",
+   "category": "bottom",
+   "slot": "bottom",
+   "files": {
+    "ubc_male": "garments/pleated_skirt__ubc_male.glb",
+    "ubc_female": "garments/pleated_skirt__ubc_female.glb",
+    "ubc_male_lean": "garments/pleated_skirt__ubc_male.glb",
+    "ubc_female_slim": "garments/pleated_skirt__ubc_female.glb"
+   },
+   "covers": {
+    "ubc_male": "garments/pleated_skirt__ubc_male.cover.json",
+    "ubc_female": "garments/pleated_skirt__ubc_female.cover.json",
+    "ubc_male_lean": "garments/pleated_skirt__ubc_male.cover.json",
+    "ubc_female_slim": "garments/pleated_skirt__ubc_female.cover.json"
+   },
+   "rig": "ual-standard",
+   "hides": [],
+   "layer": 1,
+   "conflicts": [
+    "full"
+   ],
+   "colorRegions": [
+    {
+     "id": "main",
+     "label": "Main",
+     "materials": [
+      "M_SkirtAline"
+     ],
+     "default": "#854759",
+     "palette": [
+      "#854759",
+      "#d8934a",
+      "#a44656",
+      "#2c6967",
+      "#405180",
+      "#674676",
+      "#eee1c8",
+      "#39353d"
+     ]
+    }
+   ],
+   "source": "tools/characters/tailor.mjs",
+   "license": "CC0 1.0 - Hearthside original (cut design on the body-shell finish, in Blender on Quaternius CC0 bodies)",
+   "tags": [
+    "skirt"
+   ],
+   "followsMorphs": [
+    "weight",
+    "young",
+    "build2"
+   ],
+   "thumbnail": "thumbs/pleated_skirt.webp"
+  },
+  {
+   "id": "citrus_dress",
+   "label": "Citrus dress",
+   "category": "full",
+   "slot": "full",
+   "files": {
+    "ubc_male": "garments/citrus_dress__ubc_male.glb",
+    "ubc_female": "garments/citrus_dress__ubc_female.glb",
+    "ubc_male_lean": "garments/citrus_dress__ubc_male.glb",
+    "ubc_female_slim": "garments/citrus_dress__ubc_female.glb"
+   },
+   "covers": {
+    "ubc_male": "garments/citrus_dress__ubc_male.cover.json",
+    "ubc_female": "garments/citrus_dress__ubc_female.cover.json",
+    "ubc_male_lean": "garments/citrus_dress__ubc_male.cover.json",
+    "ubc_female_slim": "garments/citrus_dress__ubc_female.cover.json"
+   },
+   "rig": "ual-standard",
+   "hides": [],
+   "layer": 1,
+   "conflicts": [
+    "top",
+    "bottom"
+   ],
+   "colorRegions": [
+    {
+     "id": "main",
+     "label": "Main",
+     "materials": [
+      "M_DressAline"
+     ],
+     "default": "#388677",
+     "palette": [
+      "#388677",
+      "#d8934a",
+      "#a44656",
+      "#2c6967",
+      "#405180",
+      "#674676",
+      "#eee1c8",
+      "#39353d"
+     ]
+    }
+   ],
+   "source": "tools/characters/tailor.mjs",
+   "license": "CC0 1.0 - Hearthside original (cut design on the body-shell finish, in Blender on Quaternius CC0 bodies)",
+   "tags": [
+    "dress"
+   ],
+   "followsMorphs": [
+    "weight",
+    "young",
+    "build2"
+   ],
+   "thumbnail": "thumbs/citrus_dress.webp"
+  },
+  {
+   "id": "star_pyjamas",
+   "label": "Star pyjamas",
+   "category": "full",
+   "slot": "full",
+   "files": {
+    "ubc_male": "garments/star_pyjamas__ubc_male.glb",
+    "ubc_female": "garments/star_pyjamas__ubc_female.glb",
+    "ubc_male_lean": "garments/star_pyjamas__ubc_male.glb",
+    "ubc_female_slim": "garments/star_pyjamas__ubc_female.glb"
+   },
+   "covers": {
+    "ubc_male": "garments/star_pyjamas__ubc_male.cover.json",
+    "ubc_female": "garments/star_pyjamas__ubc_female.cover.json",
+    "ubc_male_lean": "garments/star_pyjamas__ubc_male.cover.json",
+    "ubc_female_slim": "garments/star_pyjamas__ubc_female.cover.json"
+   },
+   "rig": "ual-standard",
+   "hides": [],
+   "layer": 1,
+   "conflicts": [
+    "top",
+    "bottom"
+   ],
+   "colorRegions": [
+    {
+     "id": "main",
+     "label": "Main",
+     "materials": [
+      "M_Tracksuit"
+     ],
+     "default": "#534883",
+     "palette": [
+      "#534883",
+      "#d8934a",
+      "#a44656",
+      "#2c6967",
+      "#405180",
+      "#674676",
+      "#eee1c8",
+      "#39353d"
+     ]
+    }
+   ],
+   "source": "tools/characters/tailor.mjs",
+   "license": "CC0 1.0 - Hearthside original (cut design on the body-shell finish, in Blender on Quaternius CC0 bodies)",
+   "tags": [
+    "sport",
+    "jumpsuit"
+   ],
+   "followsMorphs": [
+    "weight",
+    "young",
+    "build2",
+    "face2"
+   ],
+   "thumbnail": "thumbs/star_pyjamas.webp"
+  },
+  {
+   "id": "college_jacket",
+   "label": "College jacket",
+   "category": "outer",
+   "slot": "outer",
+   "files": {
+    "ubc_male": "garments/college_jacket__ubc_male.glb",
+    "ubc_female": "garments/college_jacket__ubc_female.glb",
+    "ubc_male_lean": "garments/college_jacket__ubc_male.glb",
+    "ubc_female_slim": "garments/college_jacket__ubc_female.glb"
+   },
+   "covers": {
+    "ubc_male": "garments/college_jacket__ubc_male.cover.json",
+    "ubc_female": "garments/college_jacket__ubc_female.cover.json",
+    "ubc_male_lean": "garments/college_jacket__ubc_male.cover.json",
+    "ubc_female_slim": "garments/college_jacket__ubc_female.cover.json"
+   },
+   "rig": "ual-standard",
+   "hides": [],
+   "layer": 2,
+   "conflicts": [],
+   "colorRegions": [
+    {
+     "id": "main",
+     "label": "Main",
+     "materials": [
+      "M_Bomber"
+     ],
+     "default": "#28584e",
+     "palette": [
+      "#28584e",
+      "#d8934a",
+      "#a44656",
+      "#2c6967",
+      "#405180",
+      "#674676",
+      "#eee1c8",
+      "#39353d"
+     ]
+    }
+   ],
+   "source": "tools/characters/tailor.mjs",
+   "license": "CC0 1.0 - Hearthside original (cut design on the body-shell finish, in Blender on Quaternius CC0 bodies)",
+   "tags": [
+    "jacket"
+   ],
+   "followsMorphs": [
+    "weight",
+    "young",
+    "build2",
+    "face2"
+   ],
+   "thumbnail": "thumbs/college_jacket.webp"
+  },
+  {
+   "id": "quilt_vest",
+   "label": "Quilted vest",
+   "category": "outer",
+   "slot": "outer",
+   "files": {
+    "ubc_male": "garments/quilt_vest__ubc_male.glb",
+    "ubc_female": "garments/quilt_vest__ubc_female.glb",
+    "ubc_male_lean": "garments/quilt_vest__ubc_male.glb",
+    "ubc_female_slim": "garments/quilt_vest__ubc_female.glb"
+   },
+   "covers": {
+    "ubc_male": "garments/quilt_vest__ubc_male.cover.json",
+    "ubc_female": "garments/quilt_vest__ubc_female.cover.json",
+    "ubc_male_lean": "garments/quilt_vest__ubc_male.cover.json",
+    "ubc_female_slim": "garments/quilt_vest__ubc_female.cover.json"
+   },
+   "rig": "ual-standard",
+   "hides": [],
+   "layer": 2,
+   "conflicts": [],
+   "colorRegions": [
+    {
+     "id": "main",
+     "label": "Main",
+     "materials": [
+      "M_PufferVest"
+     ],
+     "default": "#bb633b",
+     "palette": [
+      "#bb633b",
+      "#d8934a",
+      "#a44656",
+      "#2c6967",
+      "#405180",
+      "#674676",
+      "#eee1c8",
+      "#39353d"
+     ]
+    }
+   ],
+   "source": "tools/characters/tailor.mjs",
+   "license": "CC0 1.0 - Hearthside original (cut design on the body-shell finish, in Blender on Quaternius CC0 bodies)",
+   "tags": [
+    "vest",
+    "warm"
+   ],
+   "followsMorphs": [
+    "weight",
+    "young",
+    "build2",
+    "face2"
+   ],
+   "thumbnail": "thumbs/quilt_vest.webp"
   }
  ],
  "hairstyles": [
@@ -12448,6 +13005,201 @@
     "sneakers_low": {
      "main": "#f4dfc1",
      "sole": "#977058"
+    }
+   }
+  },
+  {
+   "id": "coast",
+   "label": "Sea breeze",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "sailor_blouse",
+    "bottom": "pleated_skirt",
+    "shoes": "ballet_flats"
+   },
+   "colors": {
+    "sailor_blouse": {
+     "main": "#354364"
+    },
+    "pleated_skirt": {
+     "main": "#854759"
+    },
+    "ballet_flats": {
+     "main": "#65313e"
+    }
+   }
+  },
+  {
+   "id": "clementine",
+   "label": "Clementine",
+   "stages": [
+    "toddler",
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "full": "citrus_dress",
+    "shoes": "sandals"
+   },
+   "colors": {
+    "citrus_dress": {
+     "main": "#388677"
+    },
+    "sandals": {
+     "main": "#ac692c"
+    }
+   }
+  },
+  {
+   "id": "sunset",
+   "label": "Golden hour",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "sunset_tee",
+    "bottom": "trail_cargos",
+    "shoes": "sneakers_high"
+   },
+   "colors": {
+    "sunset_tee": {
+     "main": "#245963"
+    },
+    "trail_cargos": {
+     "main": "#647353"
+    },
+    "sneakers_high": {
+     "main": "#f1d5a5"
+    }
+   }
+  },
+  {
+   "id": "game_day",
+   "label": "Game day",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "league_jersey",
+    "bottom": "shorts_mid",
+    "shoes": "sneakers_low"
+   },
+   "colors": {
+    "league_jersey": {
+     "main": "#993e41"
+    },
+    "shorts_mid": {
+     "main": "#283850"
+    },
+    "sneakers_low": {
+     "main": "#f4efde"
+    }
+   }
+  },
+  {
+   "id": "daydream",
+   "label": "Daydream",
+   "stages": [
+    "toddler",
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "cloud_knit",
+    "bottom": "joggers",
+    "shoes": "sneakers_low"
+   },
+   "colors": {
+    "cloud_knit": {
+     "main": "#6980a2"
+    },
+    "joggers": {
+     "main": "#44425c"
+    },
+    "sneakers_low": {
+     "main": "#e6af72"
+    }
+   }
+  },
+  {
+   "id": "campus",
+   "label": "Campus",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "tshirt_crew",
+    "outer": "college_jacket",
+    "bottom": "jeans_straight",
+    "shoes": "sneakers_high"
+   },
+   "colors": {
+    "tshirt_crew": {
+     "main": "#ebd9bd"
+    },
+    "college_jacket": {
+     "main": "#28584e"
+    },
+    "jeans_straight": {
+     "main": "#314870"
+    },
+    "sneakers_high": {
+     "main": "#f2e4c4"
+    }
+   }
+  },
+  {
+   "id": "outdoors",
+   "label": "Pine trail",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "tee_long",
+    "outer": "quilt_vest",
+    "bottom": "trail_cargos",
+    "shoes": "hiking_boots"
+   },
+   "colors": {
+    "tee_long": {
+     "main": "#423343"
+    },
+    "quilt_vest": {
+     "main": "#bb633b"
+    },
+    "trail_cargos": {
+     "main": "#344443"
+    },
+    "hiking_boots": {
+     "main": "#8d533d"
     }
    }
   }

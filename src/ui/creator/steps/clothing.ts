@@ -136,7 +136,7 @@ export const clothingStep: StepDef = {
         catTabs.el,
         ...modularClothingSections(ctx, modular, b, cat),
         h('div', { class: 'cr-actions' }, wearM));
-      return { el: elM, sync: () => b.sync() };
+      return { el: elM, sync: () => b.sync(), destroy: () => ctx.preview.setUnderwearPreview(null) };
     }
 
     // ---- outfits in the category

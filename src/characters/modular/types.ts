@@ -5,6 +5,7 @@
  * Runtime assets live under public/assets/characters/modular/ and are listed in its manifest.json.
  * Every id here is stable: regenerating an asset keeps its id and filename, so saved people keep their look.
  */
+import type { Underwear } from './underwear';
 import type { Hex, LifeStage, OutfitCategory } from '../../core/types';
 
 /** Version of `ModularLook`. Bump it and add a step to `migrateModularLook` (look.ts) when the shape changes. */
@@ -240,6 +241,8 @@ export interface ModularLook {
   hairId: string | null;
   /** Beard / moustache, drawn in the hair colour (v2; older looks migrate to null). */
   facialHairId: string | null;
+  /** Optional adult base layer, shared across outfit categories. */
+  underwear?: Underwear;
   /** Outfits per category; a missing category falls back to 'everyday'. */
   outfits: Partial<Record<OutfitCategory, ModularOutfit>>;
   colors: {

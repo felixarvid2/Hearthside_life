@@ -3,6 +3,8 @@
 // `ctx.modular()` is set; classic looks never reach this file. Everything edits through the CreatorSession's
 // setModular* methods, so undo, Cancel and the wardrobe's Cancel cover it.
 
+import { ADULT_STAGES } from '../../../characters/names';
+import { UNDERWEAR, baseColor } from '../../../characters/modular/underwear';
 import type { CreatorSession } from '../../../characters/creator';
 import { facialHairFor, garmentsFor, hairFor, presetsFor } from '../../../characters/modular/manifest';
 import { facialHairWouldReplace, hairWouldReplace, wouldReplace } from '../../../characters/modular/equip';
@@ -204,6 +206,35 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
     });
     b.fn(() => { const l = lookOf(s()); for (const { p, c } of cards) c.set(presetWorn(l, category, p)); });
     out.push(section('Outfits', row, hint('A ready-made outfit for this category. Change any piece afterwards.')));
+  }
+
+  if (ADULT_STAGES.includes(s().current.lifeStage)) {
+    const details = h('details', { class: 'cr-underwear' });
+    const grid = h('div', { class: 'cr-thumb-grid cr-preset-grid', role: 'radiogroup', ariaLabel: 'Underwear' });
+    const selected = () => lookOf(s()).underwear;
+    const cards = [{ id: null, label: 'Original' }, ...UNDERWEAR].map(({ id, label }) => {
+      const card = thumbCard({ label, onClick: () => ctx.report(s().setModularUnderwear(id)) });
+      card.el.classList.add('is-text');
+      grid.appendChild(card.el);
+      return { id, card };
+    });
+    const colors = b.add(colorField({
+      label: 'Underwear colour', swatches: FABRIC_COLORS, custom: true,
+      value: () => selected()?.color ?? baseColor,
+      onPick: (c) => ctx.report(s().setModularUnderwear(selected()?.id ?? 'briefs', c)),
+      onCommit: () => s().endEdit(),
+    }));
+    b.fn(() => {
+      const id = selected()?.id ?? null;
+      for (const c of cards) c.card.set(id === c.id);
+      colors.hidden = !id;
+    });
+    details.append(h('summary', { text: 'Underwear' }),
+      hint('Choose a base layer for all outfits. Close to see your clothes again.'), grid, colors);
+    details.addEventListener('toggle', () => {
+      if (details.isConnected) ctx.preview.setUnderwearPreview(details.open ? () => lookOf(s()) : null);
+    });
+    out.unshift(details);
   }
 
   /** One slot's cards, optional tag filter and colour controls (null when no garment fits the body). */

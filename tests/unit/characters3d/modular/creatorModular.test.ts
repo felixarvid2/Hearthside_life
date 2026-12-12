@@ -507,3 +507,37 @@ describe('morph sliders of the shipped manifest', () => {
     }
   });
 });
+
+describe('adult base layers', () => {
+  it('keeps the selection across presets and reload, and supports undo', () => {
+    const s = session(realManifest());
+    expect(s.setLifeStage('adult').ok).toBe(true);
+    expect(s.setModularUnderwear('missing').ok).toBe(false);
+    expect(s.setModularUnderwear('thong', '#752348').ok).toBe(true);
+    const layer = { id: 'thong', color: '#752348' };
+    expect(s.applyOutfitPreset('sunset').ok).toBe(true);
+    const saved = structuredClone(stored(s)!);
+    expect(saved.underwear).toEqual(layer);
+    expect(migrateModularLook(JSON.stringify(saved))).toEqual(saved);
+    expect(s.setModularUnderwear('boxer_briefs').ok).toBe(true);
+    expect(stored(s)?.underwear).toEqual({ id: 'boxer_briefs', color: layer.color });
+    expect(stored(s)?.outfits).toEqual(saved.outfits);
+    s.undo();
+    expect(stored(s)).toEqual(saved);
+    expect(s.setModularUnderwear(null).ok).toBe(true);
+    expect(stored(s)?.underwear).toBeUndefined();
+  });
+
+  it.each(['baby', 'toddler', 'child', 'teen'] as const)('removes adult cuts when changing to %s', (stage) => {
+    const s = session(realManifest());
+    s.setLifeStage('adult');
+    s.setModularUnderwear('thong');
+    const before = stored(s)!;
+    expect(resolveLook(before, realManifest(), stage).look.underwear).toBeUndefined();
+    expect(before.underwear?.id).toBe('thong');
+    setStageBodyAvailability(() => true);
+    try { expect(s.setLifeStage(stage).ok).toBe(true); } finally { setStageBodyAvailability(null); }
+    expect(stored(s)?.underwear).toBeUndefined();
+    expect(s.setModularUnderwear('briefs').ok).toBe(false);
+  });
+});

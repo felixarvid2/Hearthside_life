@@ -1,11 +1,21 @@
+import { prints } from './prints';
 import type * as THREE from 'three';
 import type { BodyPresetDef, GarmentDef } from './types';
 
 type Youth = { value: number };
+interface SurfaceOptions {
+  ease?: number;
+  layers?: { lining: THREE.Vector4; base: THREE.Vector4 };
+  slot?: GarmentDef['slot'];
+  /** x: under a jacket, y: tucked into a skirt. */
+  fit?: THREE.Vector2;
+  shorts?: boolean;
+}
 
 // Use the two UBC bind poses as a common cutting pattern in metres, before
 // skinning. The pattern follows the fabric through every pose.
-function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: string, print: string, ease = 0, lining?: THREE.Vector4, shirt = false): void {
+function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: string, print: string, options: SurfaceOptions): void {
+  const { ease = 0, layers, slot = '', fit, shorts = false } = options;
   const base = body.base ?? body.id;
   if (base !== 'ubc_male' && base !== 'ubc_female') return;
   const scale = base === 'ubc_male' ? 'vec3(1.0)' : 'vec3(1.12, 1.04, 1.0)';
@@ -13,8 +23,12 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
   mat.onBeforeCompile = (shader, renderer) => {
     previous.call(mat, shader, renderer);
     shader.uniforms.uYouth = youth;
-    if (lining) shader.uniforms.uLining = { value: lining };
-    shader.vertexShader = 'uniform float uYouth; varying vec3 vCut;\n' + shader.vertexShader
+    if (fit) shader.uniforms.uFit = { value: fit };
+    if (layers) {
+      shader.uniforms.uLining = { value: layers.lining };
+      shader.uniforms.uBase = { value: layers.base };
+    }
+    shader.vertexShader = 'uniform vec2 uFit; uniform float uYouth; varying vec3 vCut;\n' + shader.vertexShader
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         vCut = position * ${scale};`)
       .replace('#include <morphnormal_vertex>', `#include <morphnormal_vertex>
@@ -27,10 +41,22 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
       .replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
         vCut = transformed * ${scale};
         transformed += objectNormal * ${ease.toFixed(3)} * (0.32 + 0.68*uYouth) * (0.55 + 0.45*panel) * smoothstep(0.99,1.12,vCut.y);
-        ${shirt ? `// Let the hem hang over waistbands, including during hip rotation.
-        float hem = 1.0 - smoothstep(1.085,1.24,vCut.y);
-        transformed.xz += (transformed.xz + vec2(0.0,0.04)) * 0.105 * hem;` : ''}`);
-    shader.fragmentShader = `uniform float uYouth; uniform vec4 uLining;
+        ${slot === 'top' ? `
+        // Allow for a jacket over the top, and tuck into high waists.
+        float hem = 1.0 - smoothstep(1.085,1.23,vCut.y);
+        vec2 radial = transformed.xz + vec2(0.0,0.04);
+        transformed.xz += radial * mix(0.065,-0.045,uFit.y) * hem;
+        transformed.xz -= radial * 0.068*uFit.x * (1.0-smoothstep(0.18,0.29,abs(vCut.x)));
+        transformed -= objectNormal * 0.006*uFit.x;` : ''}
+        ${slot === 'outer' ? `
+        transformed.xz += (transformed.xz + vec2(0.0,0.04)) * 0.075
+          * (1.0-smoothstep(0.15,0.245,abs(vCut.x))) * smoothstep(0.86,1.075,vCut.y);` : ''}
+        ${shorts ? `
+        // Level both leg openings while keeping the two legs apart.
+        float hem = 1.0 - smoothstep(0.73,0.80,vCut.y);
+        transformed.y = mix(transformed.y, 0.717 / ${scale}.y, hem * 0.84);
+        transformed.xz += (transformed.xz - vec2(sign(vCut.x)*0.12,-0.05)) * hem * 0.11;` : ''}`);
+    shader.fragmentShader = `uniform float uYouth; uniform vec4 uLining; uniform vec4 uBase;
       varying vec3 vCut;
       float inside(float d) {
         float aa = max(0.0001, fwidth(d)*0.55);
@@ -47,7 +73,7 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
         ${print}
         diffuseColor.rgb = cloth;`);
   };
-  mat.customProgramCacheKey = () => 'ubc-fabric-' + base + style + ease + shirt;
+  mat.customProgramCacheKey = () => 'ubc-fabric-' + base + style + ease + slot + shorts;
 }
 
 // Some bibs are separate islands of cloth. Continue the straps across
@@ -61,7 +87,7 @@ export function setLining(lining: THREE.Vector4, id?: string, color?: THREE.Colo
 
 /** A cotton base layer for children's bibs, straps and open necklines.
  * Draw on exposed skin only, using the existing garment masks. */
-export function lineShirt(mat: THREE.Material, body: BodyPresetDef, youth: Youth, lining: THREE.Vector4): void {
+export function lineShirt(mat: THREE.Material, body: BodyPresetDef, youth: Youth, lining: THREE.Vector4, base: THREE.Vector4): void {
   surface(mat, body, youth, 'lining', `
     if ((uYouth > 0.99 || uLining.w > 0.5) && yCut > 0.97 && yCut < 1.62 && xCut < 0.34) {
       float collar = 1.48 + 0.15 * smoothstep(0.022,0.114,xCut);
@@ -76,14 +102,52 @@ export function lineShirt(mat: THREE.Material, body: BodyPresetDef, youth: Youth
         }
       }
       cloth = mix(cloth, lining * (hem < 0.014 ? 0.76 : 1.0), smoothstep(-0.002,0.002,hem));
-    }`, 0, lining);
+    }
+    if (uYouth > 0.0 && yCut > 1.58 && vCut.z > 0.025) {
+      // Softly warm the cheeks below the sockets using the morphed position.
+      vec2 cheek = (vec2(xCut,yCut) - vec2(0.052,1.662)) / vec2(0.032,0.020);
+      float blush = exp(-dot(cheek,cheek)) * uYouth;
+      cloth *= vec3(1.0+0.19*blush,1.0-0.18*blush,1.0-0.11*blush);
+      cloth += vec3(0.027,0.004,0.002)*blush;
+    }
+    // The source texture contains fixed dark shorts. Replace just that
+    // portion with a fitted, opaque cut in the same coordinates as the skin.
+    float cut = uBase.w;
+    if (cut > 0.5 && yCut > 0.56 && yCut < 1.18) {
+      float front = smoothstep(-0.13,0.015,vCut.z);
+      float waist = (cut == 2.0 ? 1.124 : 1.064) + xCut * 0.08;
+      float leg = 0.905 + 0.125*smoothstep(0.034,0.21,xCut) + 0.009*front;
+      if (cut == 2.0) leg -= 0.032;
+      if (cut == 3.0) {
+        float strap = waist - 0.021;
+        float panel = 0.91 + 0.14*smoothstep(0.016,mix(0.043,0.16,front),xCut);
+        leg = min(strap,panel);
+      }
+      if (cut >= 4.0) leg = (cut == 4.0 ? 0.799 : cut == 5.0 ? 0.735 : 0.63) + 0.018*front;
+      float seam = min(yCut-leg, waist-yCut);
+      // The unprinted skin map has a linear luminance around 0.72.
+      float texel = dot(cloth / max(diffuse, vec3(0.001)),vec3(0.33333));
+      float edge = smoothstep(1.075,1.14,yCut) + 1.0 - smoothstep(0.63,0.72,yCut);
+      vec3 skin = mix(diffuse*0.72,cloth,edge*smoothstep(0.24,0.54,texel));
+      vec3 fabric = uBase.rgb;
+      float belt = waist - yCut;
+      float elastic = cut >= 4.0 ? 0.043 : 0.018;
+      fabric *= mix(1.0,0.52,inside(min(belt-elastic,yCut-leg-0.009)));
+      if (cut >= 4.0) {
+        fabric = mix(fabric,cream,inside(abs(belt-0.011)-0.003));
+        fabric = mix(fabric,cream,inside(abs(belt-0.028)-0.003));
+        float fly = abs(xCut - 0.058 - (yCut-0.91)*0.4);
+        fabric *= 1.0 - 0.33*inside(fly-0.004)*front*inside(0.91-yCut);
+      }
+      cloth = mix(skin, fabric, inside(-seam));
+    }`, { layers: { lining, base } });
 }
 
-export function tailor(mat: THREE.Material, g: GarmentDef, body: BodyPresetDef, youth: Youth): void {
+export function tailor(mat: THREE.Material, g: GarmentDef, body: BodyPresetDef, youth: Youth, fit: THREE.Vector2): void {
   if (!['top', 'outer', 'bottom', 'full'].includes(g.slot)) return;
-  const style = designs[g.id] ?? 'plain';
+  const style = Object.hasOwn(prints, g.id) ? g.id : designs[g.id] ?? 'plain';
   const ease = g.slot === 'outer' ? 0.024 : g.slot === 'bottom' ? 0.004 : 0.012;
-  surface(mat, body, youth, style, patterns[style]!, ease, undefined, g.slot === 'top');
+  surface(mat, body, youth, style, patterns[style]!, { ease, slot: g.slot, fit, shorts: g.id === 'shorts_mid' });
 }
 
 // Named designs share programs across colourways and garments on each frame.
@@ -101,6 +165,7 @@ const designs: Record<string, string> = {
 };
 
 const patterns: Record<string, string> = {
+  ...prints,
   plain: '',
   ringer: `
     float trim = min(1.48 + 0.18*smoothstep(0.034,0.18,xCut) - yCut, 0.404-xCut);

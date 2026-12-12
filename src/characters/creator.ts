@@ -16,6 +16,7 @@ import type { HouseholdDraft, PersonDraft } from '../core/drafts';
 import { type Rng, uiRng } from '../core/rng';
 import { applyPreset, equipFacialHair, equipGarment, equipHair, randomizeLook, setGarmentRegionColor, unequipSlot, fallbackHair } from './modular/equip';
 import { deriveModularLook, lookFor, resolveLook } from './modular/look';
+import { baseColor, underwearStyle } from './modular/underwear';
 import { findBody, findFacialHair, findGarment, findHair, findPreset } from './modular/manifest';
 import type { ModularLook, ModularManifest, ModularSlot } from './modular/types';
 import type {
@@ -795,6 +796,18 @@ export class CreatorSession {
     });
   }
 
+  /** The fitted base layer stays on under all outfits. Never change the outfit to preview it. */
+  setModularUnderwear(id: string | null, color?: Hex): CreatorResult {
+    if (!ADULT_STAGES.includes(this.current.lifeStage)) return fail('This option is for adults.');
+    const style = underwearStyle(id);
+    if (id !== null && !style) return fail('Unknown underwear style.');
+    if (color !== undefined && !isHex(color)) return fail('That is not a valid colour.');
+    return this.modularEdit('Underwear', (_p, look) => {
+      if (!style) delete look.underwear;
+      else look.underwear = { id: style.id, color: color ?? look.underwear?.color ?? baseColor };
+    }, color ? 'underwear-color' : undefined);
+  }
+
   setModularGarmentColor(garmentId: string, regionId: string, hex: string): CreatorResult {
     const m = this.modularDef;
     if (!m) return fail(NOT_MODULAR);
@@ -933,7 +946,7 @@ export class CreatorSession {
       const morphs = findBody(m, look.bodyId)?.morphs ?? [];
       look.morphs = Object.fromEntries(Object.entries(look.morphs).filter(([id]) => morphs.some((mo) => mo.id === id && mo.group === keep)));
     } else if (category === 'hair') { look.hairId = def.hairId; look.facialHairId = def.facialHairId; }
-    else { look.outfits = def.outfits; look.colors.garments = def.colors.garments; }
+    else { delete look.underwear; look.outfits = def.outfits; look.colors.garments = def.colors.garments; }
     p.appearance.modular = resolveLook(look, m, p.lifeStage).look;
   }
 

@@ -363,3 +363,8 @@ body.is-portrait .cr-pv-right { right: calc(8px + var(--safe-r)); }
 .cr-tag-filter { margin: 2px 0 6px; gap: 6px; }
 .cr-subsec { margin: 6px 0 10px; }
 .cr-subsec-title { margin: 6px 0 2px; font-size: 0.92rem; font-weight: 800; color: var(--ink-2); }
+
+.cr-underwear { padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.cr-underwear summary { cursor: pointer; font-weight: 650; min-height: 44px; line-height: 44px; }
+.cr-underwear[open] .cr-thumb-grid { margin: 12px 0; }
+.cr-underwear [hidden] { display: none; }

@@ -2,6 +2,9 @@
 // what it is shown. show() calls are coalesced to one per animation frame and skipped when nothing changed, so
 // dragging a slider costs at most one preview update per frame.
 
+import { ADULT_STAGES } from '../../characters/names';
+import type { ModularLook } from '../../characters/modular/types';
+import { outfitFor } from '../../characters/modular/look';
 import type { AnimId } from '../../core/anim';
 import type { PersonDraft } from '../../core/drafts';
 import type { OutfitCategory } from '../../core/types';
@@ -30,6 +33,12 @@ export class PreviewController {
   autoFace = false;
   /** Outfit index of `category` to show (clothing step); null = the outfit the person would wear. */
   outfitIndex: number | null = null;
+  private fitting: (() => ModularLook) | null = null;
+  setUnderwearPreview(getLook: (() => ModularLook) | null): void {
+    if (this.fitting === getLook) return;
+    this.fitting = getLook;
+    this.schedule();
+  }
   private raf = 0;
   private lastKey = '';
   private listeners = new Set<() => void>();
@@ -52,9 +61,17 @@ export class PreviewController {
     const p = this.person();
     if (!p) return;
     const list = p.outfits.outfits[this.category];
-    const person: PersonDraft = this.outfitIndex !== null && list?.[this.outfitIndex]
+    let person: PersonDraft = this.outfitIndex !== null && list?.[this.outfitIndex]
       ? { ...p, outfits: { ...p.outfits, current: { category: this.category, index: this.outfitIndex } } }
       : p;
+    if (this.fitting && ADULT_STAGES.includes(p.lifeStage)) {
+      const look = this.fitting();
+      // Only the renderer sees this temporary outfit. Keep a top on even
+      // when the selected outfit was a one-piece.
+      const current = outfitFor(look, this.category);
+      const outfits = { ...look.outfits, [this.category]: { top: current.top ?? 'tshirt_crew' } };
+      person = { ...person, appearance: { ...p.appearance, modular: { ...look, outfits } } };
+    }
     const opts = { category: this.category, anim: this.anim };
     const key = JSON.stringify(person) + this.category + this.anim;
     if (!force && key === this.lastKey) return;
