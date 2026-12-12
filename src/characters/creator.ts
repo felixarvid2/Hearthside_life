@@ -16,7 +16,7 @@ import type { HouseholdDraft, PersonDraft } from '../core/drafts';
 import { type Rng, uiRng } from '../core/rng';
 import { applyPreset, equipFacialHair, equipGarment, equipHair, randomizeLook, setGarmentRegionColor, unequipSlot, fallbackHair } from './modular/equip';
 import { deriveModularLook, lookFor, resolveLook } from './modular/look';
-import { baseColor, underwearStyle } from './modular/underwear';
+import { baseColor, underwearFor, underwearStyle } from './modular/underwear';
 import { findBody, findFacialHair, findGarment, findHair, findPreset } from './modular/manifest';
 import type { ModularLook, ModularManifest, ModularSlot } from './modular/types';
 import type {
@@ -798,9 +798,9 @@ export class CreatorSession {
 
   /** The fitted base layer stays on under all outfits. Never change the outfit to preview it. */
   setModularUnderwear(id: string | null, color?: Hex): CreatorResult {
-    if (!ADULT_STAGES.includes(this.current.lifeStage)) return fail('This option is for adults.');
-    const style = underwearStyle(id);
-    if (id !== null && !style) return fail('Unknown underwear style.');
+    const stage = this.current.lifeStage;
+    const style = underwearStyle(id, stage);
+    if (id === null ? !underwearFor(stage).length : !style) return fail('This style is not available for this life stage.');
     if (color !== undefined && !isHex(color)) return fail('That is not a valid colour.');
     return this.modularEdit('Underwear', (_p, look) => {
       if (!style) delete look.underwear;

@@ -3,8 +3,9 @@
 // `ctx.modular()` is set; classic looks never reach this file. Everything edits through the CreatorSession's
 // setModular* methods, so undo, Cancel and the wardrobe's Cancel cover it.
 
+import { fabricFor } from '../../../characters/modular/textiles';
 import { ADULT_STAGES } from '../../../characters/names';
-import { UNDERWEAR, baseColor } from '../../../characters/modular/underwear';
+import { underwearFor, baseColor } from '../../../characters/modular/underwear';
 import type { CreatorSession } from '../../../characters/creator';
 import { facialHairFor, garmentsFor, hairFor, presetsFor } from '../../../characters/modular/manifest';
 import { facialHairWouldReplace, hairWouldReplace, wouldReplace } from '../../../characters/modular/equip';
@@ -208,12 +209,16 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
     out.push(section('Outfits', row, hint('A ready-made outfit for this category. Change any piece afterwards.')));
   }
 
-  if (ADULT_STAGES.includes(s().current.lifeStage)) {
+  const stage = s().current.lifeStage;
+  const styles = underwearFor(stage);
+  if (styles.length) {
+    const fitting = ADULT_STAGES.includes(stage);
     const details = h('details', { class: 'cr-underwear' });
     const grid = h('div', { class: 'cr-thumb-grid cr-preset-grid', role: 'radiogroup', ariaLabel: 'Underwear' });
     const selected = () => lookOf(s()).underwear;
-    const cards = [{ id: null, label: 'Original' }, ...UNDERWEAR].map(({ id, label }) => {
-      const card = thumbCard({ label, onClick: () => ctx.report(s().setModularUnderwear(id)) });
+    const cards = [{ id: null, label: 'Original', material: undefined }, ...styles].map(({ id, label, material }) => {
+      const card = thumbCard({ label, meta: material, onClick: () => ctx.report(s().setModularUnderwear(id)) });
+      if (!fitting && id) card.el.prepend(h('span', { class: 'cr-boxers', dataset: { style: id }, attrs: { 'aria-hidden': 'true' } }));
       card.el.classList.add('is-text');
       grid.appendChild(card.el);
       return { id, card };
@@ -221,21 +226,28 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
     const colors = b.add(colorField({
       label: 'Underwear colour', swatches: FABRIC_COLORS, custom: true,
       value: () => selected()?.color ?? baseColor,
-      onPick: (c) => ctx.report(s().setModularUnderwear(selected()?.id ?? 'briefs', c)),
+      onPick: (c) => ctx.report(s().setModularUnderwear(selected()?.id ?? styles[0]!.id, c)),
       onCommit: () => s().endEdit(),
     }));
     b.fn(() => {
       const id = selected()?.id ?? null;
       for (const c of cards) c.card.set(id === c.id);
       colors.hidden = !id;
+      grid.style.setProperty('--base-colour', selected()?.color ?? baseColor);
     });
     details.append(h('summary', { text: 'Underwear' }),
-      hint('Choose a base layer for all outfits. Close to see your clothes again.'), grid, colors);
-    details.addEventListener('toggle', () => {
+      hint(fitting ? 'Choose a base layer for all outfits. Close to see your clothes again.'
+        : 'Pick a style and colour for all outfits. The samples show your colour while your outfit stays on.'), grid, colors);
+    if (fitting) details.addEventListener('toggle', () => {
       if (details.isConnected) ctx.preview.setUnderwearPreview(details.open ? () => lookOf(s()) : null);
     });
     out.unshift(details);
   }
+
+  // One live swatch per worn piece. Jump to the selected card even when a
+  // tag filter is active or the garment is deep in the catalogue.
+  const materials = h('div', { class: 'cr-materials', role: 'group', ariaLabel: 'Outfit materials' });
+  out.unshift(materials);
 
   /** One slot's cards, optional tag filter and colour controls (null when no garment fits the body). */
   const slotBlock = (slot: ModularSlot): HTMLElement | null => {
@@ -245,7 +257,7 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
     const none = thumbCard({ label: 'None', none: true, onClick: () => { if (outfitFor(lookOf(s()), category)[slot] !== undefined) ctx.report(s().setModularGarment(category, slot, null)); } });
     grid.appendChild(none.el);
     const cards = list.map((g) => {
-      const c = thumbCard({ label: g.label, thumb: thumbUrl(info, g.thumbnail), onClick: () => { if (outfitFor(lookOf(s()), category)[slot] !== g.id) ctx.report(s().setModularGarment(category, slot, g.id)); } });
+      const c = thumbCard({ label: g.label, meta: fabricFor(g.id).label, thumb: thumbUrl(info, g.thumbnail), onClick: () => { if (outfitFor(lookOf(s()), category)[slot] !== g.id) ctx.report(s().setModularGarment(category, slot, g.id)); } });
       const metaEl = h('span', { class: 'cr-thumb-meta' });
       c.el.insertBefore(metaEl, c.el.querySelector('.cr-check'));
       grid.appendChild(c.el);
@@ -261,6 +273,15 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
       onPick: (id) => { const o = chosenTags.get(s()) ?? {}; o[slot] = id === 'all' ? '' : id; chosenTags.set(s(), o); b.sync(); },
     }) : null;
     if (filter) { filter.el.classList.add('cr-tag-filter'); b.add(filter); }
+    const sample = h('span', { class: 'cr-fabric-sample', attrs: { 'aria-hidden': 'true' } });
+    const name = h('span');
+    const material = h('strong');
+    const jump = h('button', { type: 'button', class: 'cr-material', onClick: () => {
+      const active = grid.querySelector<HTMLButtonElement>('.is-selected');
+      active?.focus({ preventScroll: true });
+      active?.scrollIntoView({ block: 'center' });
+    } }, sample, h('span', null, name, material));
+    materials.appendChild(jump);
     const colors = h('div', { class: 'cr-slot-colors' });
     let shown = '';
     let cb = new Binder();
@@ -276,11 +297,23 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
         x.metaEl.textContent = w.length > 0 ? `Replaces ${w.join(', ')}` : '';
         x.metaEl.hidden = w.length === 0;
       }
+      const g = worn ? list.find((x) => x.id === worn) : undefined;
+      jump.hidden = !g;
+      if (g) {
+        const region = g.colorRegions[0];
+        sample.style.backgroundColor = region ? l.colors.garments[g.id]?.[region.id] ?? region.default : '#ddd';
+      }
       // colour controls follow the worn garment; rebuilt only when it changes
       const key = worn ?? '';
       if (key !== shown) {
         shown = key;
-        const g = worn ? list.find((x) => x.id === worn) : undefined;
+        if (g) {
+          const fabric = fabricFor(g.id);
+          name.textContent = g.label;
+          material.textContent = fabric.label;
+          sample.dataset.weave = fabric.weave;
+          jump.title = `Edit ${g.label}`;
+        }
         cb = new Binder();
         colors.replaceChildren(...(g ? [garmentColors(ctx, cb, g)] : []));
       }

@@ -262,7 +262,9 @@ function layerSection(ctx: CreatorContext, b: Binder, cat: OutfitCategory, idx: 
   b.fn(() => {
     const c = choice();
     const d = c ? content.garments[c.garmentId] : undefined;
-    setText(title, `${LAYER_NAMES[layer]}: ${d ? d.name : c ? c.garmentId : 'none'}`);
+    const fabric = d?.build.fabric;
+    const material = typeof fabric === 'string' ? ` · ${fabric.charAt(0).toUpperCase()}${fabric.slice(1)}` : '';
+    setText(title, `${LAYER_NAMES[layer]}: ${d ? d.name : c ? c.garmentId : 'none'}${material}`);
   });
 
   const notes: HTMLElement[] = [];

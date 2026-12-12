@@ -7,6 +7,7 @@ import { applyPreset, equipGarment, equipHair, fallbackHair, hairWouldReplace, r
 import { deriveModularLook, lookFor, migrateModularLook, resolveLook } from '../../../../src/characters/modular/look';
 import { validateManifest } from '../../../../src/characters/modular/manifest';
 import { categoryOfSlot } from '../../../../src/characters/modular/types';
+import { UNDERWEAR, underwearFor } from '../../../../src/characters/modular/underwear';
 import type { GarmentDef, HairstyleDef, ModularLook, ModularManifest, ModularSlot } from '../../../../src/characters/modular/types';
 import { Rng, seedRng } from '../../../../src/core/rng';
 import { fixtureContent } from '../../characters/fixtures';
@@ -539,5 +540,50 @@ describe('adult base layers', () => {
     try { expect(s.setLifeStage(stage).ok).toBe(true); } finally { setStageBodyAvailability(null); }
     expect(stored(s)?.underwear).toBeUndefined();
     expect(s.setModularUnderwear('briefs').ok).toBe(false);
+  });
+});
+
+describe('base layers by life stage', () => {
+  it('lets elders choose every style and keeps compatible selections when the stage changes', () => {
+    const m = realManifest();
+    const s = session(m);
+    setStageBodyAvailability(() => true);
+    try {
+      expect(s.setLifeStage('elder').ok).toBe(true);
+      for (const style of UNDERWEAR) expect(s.setModularUnderwear(style.id).ok).toBe(true);
+      const layer = { id: 'check_boxers', color: '#356713' };
+      expect(s.setModularUnderwear('check_boxers', '#356713').ok).toBe(true);
+      s.endEdit();
+      expect(s.setLifeStage('teen').ok).toBe(true);
+      expect(stored(s)?.underwear).toEqual(layer);
+      const look = migrateModularLook(JSON.stringify(stored(s)!))!;
+      expect(resolveLook(look, m, 'teen').look.underwear).toEqual(layer);
+      expect(s.setModularUnderwear('long_boxers').ok).toBe(true);
+      expect(stored(s)?.underwear).toEqual({ ...layer, id: 'long_boxers' });
+      s.undo();
+      expect(stored(s)?.underwear).toEqual(layer);
+      expect(s.setLifeStage('child').ok).toBe(true);
+      expect(stored(s)?.underwear).toBeUndefined();
+      expect(s.setModularUnderwear('check_boxers').ok).toBe(false);
+    } finally { setStageBodyAvailability(null); }
+  });
+
+  it('limits teen choices consistently in the picker, edits and loaded looks', () => {
+    const m = realManifest();
+    const s = session(m);
+    setStageBodyAvailability(() => true);
+    try { expect(s.setLifeStage('teen').ok).toBe(true); } finally { setStageBodyAvailability(null); }
+    const ids = ['boxer_briefs', 'long_boxers', 'check_boxers'];
+    expect(underwearFor('teen').map((style) => style.id)).toEqual(ids);
+    for (const { id } of UNDERWEAR) {
+      const before = structuredClone(stored(s));
+      const allowed = ids.includes(id);
+      expect(s.setModularUnderwear(id).ok).toBe(allowed);
+      if (!allowed) expect(stored(s)).toEqual(before);
+      const look: ModularLook = { ...s.modularLook()!, underwear: { id, color: '#112233' } };
+      expect(resolveLook(look, m, 'teen').look.underwear?.id).toBe(allowed ? id : undefined);
+    }
+    expect(s.setModularUnderwear(null).ok).toBe(true);
+    expect(stored(s)?.underwear).toBeUndefined();
   });
 });

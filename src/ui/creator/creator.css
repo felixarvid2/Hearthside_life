@@ -368,3 +368,47 @@ body.is-portrait .cr-pv-right { right: calc(8px + var(--safe-r)); }
 .cr-underwear summary { cursor: pointer; font-weight: 650; min-height: 44px; line-height: 44px; }
 .cr-underwear[open] .cr-thumb-grid { margin: 12px 0; }
 .cr-underwear [hidden] { display: none; }
+
+/* Current outfit. Each fabric sample is a shortcut to its garment. */
+.cr-materials {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); gap: 6px; margin: 6px 0 10px;
+}
+.cr-material[hidden] { display: none; }
+.cr-material {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-height: 48px;
+  font: inherit; font-size: 0.75rem; line-height: 1.25; text-align: left; color: var(--ink-2);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+}
+.cr-material:hover { border-color: var(--accent); }
+.cr-material > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.cr-material strong { display: block; font-size: 0.83rem; color: var(--ink); }
+.cr-fabric-sample {
+  flex: none; width: 28px; height: 32px; border-radius: 5px; box-shadow: inset 0 0 0 1px #0002;
+  background-image: linear-gradient(120deg, #fff2, transparent 50%, #0001);
+}
+.cr-fabric-sample:is([data-weave="denim"], [data-weave="twill"]) {
+  background-image: repeating-linear-gradient(45deg, #fff4 0 1px, transparent 1px 3px);
+}
+.cr-fabric-sample[data-weave="knit"] {
+  background-image: linear-gradient(45deg, transparent 38%, #fff5 40% 60%, transparent 62%),
+    linear-gradient(-45deg, transparent 38%, #0002 40% 60%, transparent 62%); background-size: 6px 6px;
+}
+.cr-fabric-sample[data-weave="rib"] { background-image: repeating-linear-gradient(90deg, #0002 0 2px, #fff3 2px 4px); }
+.cr-fabric-sample:is([data-weave="canvas"], [data-weave="linen"]) {
+  background-image: repeating-linear-gradient(#0002 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, #fff5 0 1px, transparent 1px 4px);
+}
+.cr-fabric-sample:is([data-weave="smooth"], [data-weave="satin"]) {
+  background-image: linear-gradient(125deg, #0001 10%, #fff8 40%, #0002 70%, #fff4);
+}
+.cr-boxers {
+  width: 54px; height: 32px; background-color: var(--base-colour);
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 54% 100%, 50% 64%, 46% 100%, 0 100%);
+  border-top: 5px double #fff9; box-shadow: inset 0 -3px #0003;
+}
+.cr-boxers[data-style="long_boxers"] { height: 42px; }
+.cr-boxers[data-style="check_boxers"] {
+  height: 36px;
+  background-image: repeating-linear-gradient(#fff4 0 4px, transparent 4px 10px),
+    repeating-linear-gradient(90deg, #fff4 0 4px, transparent 4px 10px);
+}

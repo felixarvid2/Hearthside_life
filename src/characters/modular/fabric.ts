@@ -1,3 +1,5 @@
+import { fabricFor, type Weave } from './textiles';
+import { threads, weaveCode } from './weaves';
 import { prints } from './prints';
 import type * as THREE from 'three';
 import type { BodyPresetDef, GarmentDef } from './types';
@@ -10,12 +12,13 @@ interface SurfaceOptions {
   /** x: under a jacket, y: tucked into a skirt. */
   fit?: THREE.Vector2;
   shorts?: boolean;
+  weave?: Weave;
 }
 
 // Use the two UBC bind poses as a common cutting pattern in metres, before
 // skinning. The pattern follows the fabric through every pose.
 function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: string, print: string, options: SurfaceOptions): void {
-  const { ease = 0, layers, slot = '', fit, shorts = false } = options;
+  const { ease = 0, layers, slot = '', fit, shorts = false, weave } = options;
   const base = body.base ?? body.id;
   if (base !== 'ubc_male' && base !== 'ubc_female') return;
   const scale = base === 'ubc_male' ? 'vec3(1.0)' : 'vec3(1.12, 1.04, 1.0)';
@@ -58,6 +61,7 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
         transformed.xz += (transformed.xz - vec2(sign(vCut.x)*0.12,-0.05)) * hem * 0.11;` : ''}`);
     shader.fragmentShader = `uniform float uYouth; uniform vec4 uLining; uniform vec4 uBase;
       varying vec3 vCut;
+      ${weave ? threads : ''}
       float inside(float d) {
         float aa = max(0.0001, fwidth(d)*0.55);
         return 1.0-smoothstep(-aa,aa,d);
@@ -71,9 +75,10 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
         vec3 ink = cloth*0.36;
         vec3 gold = vec3(0.97,0.47,0.084);
         ${print}
+        ${weave ? weaveCode(weave) : ''}
         diffuseColor.rgb = cloth;`);
   };
-  mat.customProgramCacheKey = () => 'ubc-fabric-' + base + style + ease + slot + shorts;
+  mat.customProgramCacheKey = () => 'ubc-fabric-' + base + style + ease + slot + shorts + (weave ?? '');
 }
 
 // Some bibs are separate islands of cloth. Continue the straps across
@@ -123,13 +128,18 @@ export function lineShirt(mat: THREE.Material, body: BodyPresetDef, youth: Youth
         float panel = 0.91 + 0.14*smoothstep(0.016,mix(0.043,0.16,front),xCut);
         leg = min(strap,panel);
       }
-      if (cut >= 4.0) leg = (cut == 4.0 ? 0.799 : cut == 5.0 ? 0.735 : 0.63) + 0.018*front;
+      if (cut >= 4.0) leg = (cut == 4.0 ? 0.799 : cut == 5.0 ? 0.735 : cut == 7.0 ? 0.69 : 0.63) + 0.018*front;
       float seam = min(yCut-leg, waist-yCut);
       // The unprinted skin map has a linear luminance around 0.72.
       float texel = dot(cloth / max(diffuse, vec3(0.001)),vec3(0.33333));
       float edge = smoothstep(1.075,1.14,yCut) + 1.0 - smoothstep(0.63,0.72,yCut);
       vec3 skin = mix(diffuse*0.72,cloth,edge*smoothstep(0.24,0.54,texel));
       vec3 fabric = uBase.rgb;
+      if (cut == 7.0) {
+        vec2 checks = abs(fract(vec2(vCut.x+0.38*vCut.z,yCut)*14.0)-0.5);
+        float bands = inside(checks.x-0.18) + inside(checks.y-0.18);
+        fabric = mix(fabric,cream,0.17*bands);
+      }
       float belt = waist - yCut;
       float elastic = cut >= 4.0 ? 0.043 : 0.018;
       fabric *= mix(1.0,0.52,inside(min(belt-elastic,yCut-leg-0.009)));
@@ -144,10 +154,15 @@ export function lineShirt(mat: THREE.Material, body: BodyPresetDef, youth: Youth
 }
 
 export function tailor(mat: THREE.Material, g: GarmentDef, body: BodyPresetDef, youth: Youth, fit: THREE.Vector2): void {
+  const fabric = fabricFor(g.id);
+  const primary = g.colorRegions.find((r) => r.id === 'main') ?? g.colorRegions[0];
+  if (primary && !primary.materials.includes(mat.name)) return;
+  if ('roughness' in mat) mat.roughness = fabric.roughness;
+  if ('metalness' in mat) mat.metalness = 'metalness' in fabric ? fabric.metalness : 0;
   if (!['top', 'outer', 'bottom', 'full'].includes(g.slot)) return;
   const style = Object.hasOwn(prints, g.id) ? g.id : designs[g.id] ?? 'plain';
   const ease = g.slot === 'outer' ? 0.024 : g.slot === 'bottom' ? 0.004 : 0.012;
-  surface(mat, body, youth, style, patterns[style]!, { ease, slot: g.slot, fit, shorts: g.id === 'shorts_mid' });
+  surface(mat, body, youth, style, patterns[style]!, { ease, slot: g.slot, fit, weave: fabric.weave, shorts: g.id === 'shorts_mid' });
 }
 
 // Named designs share programs across colourways and garments on each frame.

@@ -241,7 +241,7 @@ export interface ModularLook {
   hairId: string | null;
   /** Beard / moustache, drawn in the hair colour (v2; older looks migrate to null). */
   facialHairId: string | null;
-  /** Optional adult base layer, shared across outfit categories. */
+  /** Optional stage-appropriate base layer, shared across outfit categories. */
   underwear?: Underwear;
   /** Outfits per category; a missing category falls back to 'everyday'. */
   outfits: Partial<Record<OutfitCategory, ModularOutfit>>;

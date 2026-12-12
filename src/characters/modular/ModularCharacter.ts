@@ -13,7 +13,6 @@ import { Animator } from '../animation';
 import { CHILD_MOTION_BONES, CRADLE_PAIRS, CURL_BONES, RECLINE_LEAN, STANCE_BONES, STOOP_BONES, aimBone, applyChildMotion, applyCradle, applyCurl, applyStance, applyStoop, bindBones, rotateInModel, stageLook } from '../stagePose';
 import type { BindBone } from '../stagePose';
 import type { ModularAssetCache } from './cache';
-import { ADULT_STAGES } from '../names';
 import { underwearStyle } from './underwear';
 import { tailor, lineShirt, setLining } from './fabric';
 import { shadeLocks, softenFace } from './face';
@@ -634,7 +633,7 @@ export class ModularCharacter {
     const bottom = this.garments.get('bottom')?.def as GarmentDef | undefined;
     body.garmentFit.set(this.garments.has('outer') ? 1 : 0, bottom?.tags?.includes('skirt') ? 1 : 0);
     const layer = this.look.underwear;
-    const style = layer && ADULT_STAGES.includes(this.stage) && underwearStyle(layer.id);
+    const style = layer && underwearStyle(layer.id, this.stage);
     if (style && layer) {
       const color = hexColor(layer.color);
       body.baseLayer.set(color.r, color.g, color.b, style.cut);

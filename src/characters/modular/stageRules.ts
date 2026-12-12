@@ -3,6 +3,7 @@
 // children and teens a black list of adult cuts, facial hair starts at young adult, accessories are age-appropriate for
 // children and absent for babies. Pure data and functions, shared by resolveLook, the creator lists and the random roll.
 
+import { underwearStyle } from './underwear';
 import type { LifeStage } from '../../core/types';
 import { findGarment, findHair } from './manifest';
 import type { ModularLook, ModularManifest, ModularOutfit, ModularSlot } from './types';
@@ -76,7 +77,7 @@ export function applyStageRules(look: ModularLook, m: ModularManifest, stage: Li
   const issues: string[] = [];
   if (!isYoungStage(stage)) return { look, issues };
   const out = structuredClone(look);
-  delete out.underwear;
+  if (out.underwear && !underwearStyle(out.underwear.id, stage)) delete out.underwear;
   if (out.facialHairId !== null) { issues.push(`Facial hair '${out.facialHairId}' is not for a ${stage}; dropped.`); out.facialHairId = null; }
   if (out.hairId !== null && !partAllowedForStage('hair', out.hairId, stage)) {
     issues.push(`Hairstyle '${out.hairId}' is not for a ${stage}; replaced.`);
