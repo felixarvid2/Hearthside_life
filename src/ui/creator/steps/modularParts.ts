@@ -4,7 +4,7 @@
 // setModular* methods, so undo, Cancel and the wardrobe's Cancel cover it.
 
 import type { CreatorSession } from '../../../characters/creator';
-import { facialHairFor, garmentsFor, hairFor } from '../../../characters/modular/manifest';
+import { facialHairFor, garmentsFor, hairFor, presetsFor } from '../../../characters/modular/manifest';
 import { facialHairWouldReplace, hairWouldReplace, wouldReplace } from '../../../characters/modular/equip';
 import { outfitFor } from '../../../characters/modular/look';
 import { matchesTag, tagFilters } from '../../../characters/modular/tags';
@@ -186,12 +186,19 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
   const bodyId = lookOf(s()).bodyId;
   const out: HTMLElement[] = [];
 
-  const presets = m.outfitPresets ?? [];
+  const presets = presetsFor(m, bodyId, s().current.lifeStage);
   if (presets.length > 0) {
     const row = h('div', { class: 'cr-thumb-grid cr-preset-grid', role: 'radiogroup', ariaLabel: 'Outfits' });
     const cards = presets.map((p) => {
       const c = thumbCard({ label: p.label, onClick: () => ctx.report(s().applyOutfitPreset(p.id, category)) });
       c.el.classList.add('is-text');
+      const palette = h('span', { class: 'cr-preset-palette', attrs: { 'aria-hidden': 'true' } });
+      for (const regions of Object.values(p.colors ?? {})) {
+        const swatch = h('span');
+        swatch.style.backgroundColor = regions.main ?? Object.values(regions)[0] ?? 'transparent';
+        palette.appendChild(swatch);
+      }
+      if (palette.childElementCount) c.el.prepend(palette);
       row.appendChild(c.el);
       return { p, c };
     });

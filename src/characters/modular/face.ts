@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { LifeStage } from '../../core/types';
 import type { BodyPresetDef } from './types';
 
 // Landmarks in metres in the two Universal Base Characters' bind meshes. Second builds
@@ -12,14 +13,15 @@ const landmarks = new Map([
  * lashes share the brow primitive, so move the skin and hair with the same falloff.
  * Only positions are private here. Preserve the authored normals at UV seams and
  * the vertex order used by morphs, skin weights and clothing masks. */
-export function softenFace(g: THREE.BufferGeometry, body: BodyPresetDef, material: string): void {
+export function softenFace(g: THREE.BufferGeometry, body: BodyPresetDef, material: string): ((stage: LifeStage) => void) | undefined {
   const face = landmarks.get(body.base ?? body.id);
   if (!face || !g.morphTargetsRelative) return;
   const brow = body.browMaterials?.includes(material);
-  if (!brow && !body.skinMaterials.includes(material)) return;
+  const eyes = body.eyeMaterials?.includes(material);
+  if (!brow && !eyes && !body.skinMaterials.includes(material)) return;
   const p = g.getAttribute('position').clone();
   const { smoothstep } = THREE.MathUtils;
-  for (let i = 0; i < p.count; i++) {
+  if (!eyes) for (let i = 0; i < p.count; i++) {
     const x = Math.abs(p.getX(i)), y = p.getY(i), z = p.getZ(i);
     const front = smoothstep(z, 0.045, 0.075);
     if (!front) continue;
@@ -32,6 +34,33 @@ export function softenFace(g: THREE.BufferGeometry, body: BodyPresetDef, materia
     p.setY(i, y + front * (0.007 * browLift + 0.0019 * lid + 0.003 * smile));
   }
   g.setAttribute('position', p);
+
+  // The GLBs share a single young shape. Lower the eye line (including the
+  // eyeballs and lashes), fill the cheeks and shorten the lower face most
+  // in infancy. Always start from the same rest pose when aging up or down.
+  const rest = p.clone();
+  return (stage) => {
+    const k = stage === 'baby' ? 1 : stage === 'toddler' ? 0.78 : stage === 'child' ? 0.48 : stage === 'teen' ? 0.13 : 0;
+    for (let i = 0; i < p.count; i++) {
+      const x = rest.getX(i), y = rest.getY(i), z = rest.getZ(i);
+      const ax = Math.abs(x), dy = y - face.eye;
+      const front = (eyes || brow ? 1 : smoothstep(z, 0.005, 0.057)) * k;
+      const cheek = smoothstep(ax, 0.012, 0.061) * (1 - smoothstep(ax, 0.084, 0.107))
+        * (1 - smoothstep(Math.abs(dy + 0.067), 0.008, 0.099));
+      const nose = (1 - smoothstep(ax, 0.008, 0.027)) * (1 - smoothstep(Math.abs(dy + 0.043), 0.009, 0.031));
+      const eyeLine = 1 - smoothstep(Math.abs(dy), 0.018, 0.124);
+      const chin = smoothstep(-dy, 0.059, 0.115);
+      const arch = brow ? smoothstep(dy, 0.011, 0.022) * (0.023 - dy) * 0.76 : 0;
+      const smile = smoothstep(ax, 0.005, 0.026) * (1 - smoothstep(ax, 0.028, 0.05))
+        * (1 - smoothstep(Math.abs(y - face.mouth), 0.002, 0.024));
+      const lid = (1 - smoothstep(Math.abs(ax - face.center), 0.005, 0.025))
+        * (1 - smoothstep(Math.abs(dy), 0.006, 0.02));
+      p.setXYZ(i, x * (1 + front * 0.04 * cheek),
+        y + front * (0.004 * chin - 0.016 * eyeLine + arch + 0.0016 * smile + dy * 0.13 * lid),
+        z + front * (0.003 * cheek - 0.008 * nose - 0.003 * chin));
+    }
+    p.needsUpdate = true;
+  };
 }
 
 /** HairDeck cards have lengthwise UVs and vertex colours. Break up broad flat locks

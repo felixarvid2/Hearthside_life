@@ -4,7 +4,7 @@
 import type { Appearance, Hex, LifeStage, OutfitCategory } from '../../core/types';
 import { OUTFIT_CATEGORIES } from '../../core/types';
 import type { ContentDB } from '../../content/types';
-import { findBody, findFacialHair, findGarment, findHair } from './manifest';
+import { findBody, findFacialHair, findGarment, findHair, presetsFor } from './manifest';
 import { conflicts } from './restrictions';
 import { applyStageRules, defaultHairFor, defaultOutfitFor, partAllowedForStage } from './stageRules';
 import { MODULAR_LOOK_VERSION, MODULAR_SLOTS } from './types';
@@ -88,10 +88,19 @@ const classicCuts = new Map(Object.entries({
 /** Derive a look without modifying the save. Only use parts fitted to this body and life stage. */
 export function deriveModularLook(appearance: Appearance, manifest: ModularManifest, _content?: ContentDB, stage?: LifeStage): ModularLook {
   const bodyId = manifest.defaults.bodyByFrame[appearance.frame];
-  const outfit: ModularOutfit = defaultOutfitFor(manifest, bodyId, stage);
+  // Use classic style identifiers for a stable wardrobe across portraits, the
+  // creator and the world. Recolouring never rerolls clothes or advances the RNG.
+  const options = stage && appearance.hair.styleId
+    ? presetsFor(manifest, bodyId, stage).filter((p) => p.stages)
+    : [];
+  const key = [appearance.hair.styleId, appearance.face?.presetId, appearance.bodyPresetId].join('|');
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+  const preset = options.length ? options[(hash >>> 0) % options.length] : undefined;
+  const outfit = preset ? { ...preset.outfit } : defaultOutfitFor(manifest, bodyId, stage);
   const { styleId, facialHairId } = appearance.hair;
   const cut = classicCuts.get(styleId) ?? styleId?.replaceAll('-', '_');
-  const hair = cut && stage !== 'baby' && partAllowedForStage('hair', cut, stage) ? findHair(manifest, cut) : undefined;
+  const hair = cut && partAllowedForStage('hair', cut, stage) ? findHair(manifest, cut) : undefined;
   const beard = facialHairId && partAllowedForStage('facial', facialHairId, stage)
     ? findFacialHair(manifest, facialHairId.replaceAll('-', '_')) : undefined;
   const params = appearance.face?.params;
@@ -110,7 +119,7 @@ export function deriveModularLook(appearance: Appearance, manifest: ModularManif
     hairId: hair?.files[bodyId] ? hair.id : defaultHairFor(manifest, bodyId, stage),
     facialHairId: beard?.files[bodyId] ? beard.id : null,
     outfits: { everyday: outfit },
-    colors: { skin: appearance.skin, eyes: appearance.face?.eyeColor ?? manifest.defaults.eyeColor, hair: appearance.hair.color, garments: {} },
+    colors: { skin: appearance.skin, eyes: appearance.face?.eyeColor ?? manifest.defaults.eyeColor, hair: appearance.hair.color, garments: structuredClone(preset?.colors ?? {}) },
     morphs,
   };
 }

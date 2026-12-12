@@ -825,6 +825,7 @@ export class CreatorSession {
     const preset = findPreset(m, presetId);
     if (!preset) return fail('That outfit is not available.');
     return this.modularEdit(`Outfit: ${preset.label}`, (_p, look, ctx) => {
+      if (preset.stages && !preset.stages.includes(_p.lifeStage)) return 'That outfit is not available at this age.';
       const notes = applyPreset(m, look, category, presetId);
       if (notes && notes.length) ctx.note = notes.join(' ');
     });
@@ -932,7 +933,7 @@ export class CreatorSession {
       const morphs = findBody(m, look.bodyId)?.morphs ?? [];
       look.morphs = Object.fromEntries(Object.entries(look.morphs).filter(([id]) => morphs.some((mo) => mo.id === id && mo.group === keep)));
     } else if (category === 'hair') { look.hairId = def.hairId; look.facialHairId = def.facialHairId; }
-    else look.outfits = def.outfits;
+    else { look.outfits = def.outfits; look.colors.garments = def.colors.garments; }
     p.appearance.modular = resolveLook(look, m, p.lifeStage).look;
   }
 

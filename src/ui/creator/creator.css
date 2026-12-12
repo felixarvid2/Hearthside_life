@@ -356,7 +356,9 @@ body.is-portrait .cr-pv-right { right: calc(8px + var(--safe-r)); }
 .cr-thumb-card.is-selected .cr-check { display: inline-flex; }
 .cr-thumb-card.is-text { justify-content: center; min-height: 52px; padding: 8px; }
 .cr-thumb-card.is-text .cr-thumb-pic { display: none; }
-.cr-preset-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.cr-preset-grid { grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); }
+.cr-preset-palette { display: flex; width: 58px; height: 11px; border-radius: 6px; overflow: hidden; border: 1px solid #0002; }
+.cr-preset-palette > span { flex: 1; }
 .cr-slot-colors { margin-top: 2px; }
 .cr-tag-filter { margin: 2px 0 6px; gap: 6px; }
 .cr-subsec { margin: 6px 0 10px; }

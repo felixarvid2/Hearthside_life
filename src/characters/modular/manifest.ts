@@ -114,6 +114,12 @@ export const findHair = (m: ModularManifest, id: string): HairstyleDef | undefin
 
 export const findPreset = (m: ModularManifest, id: string): OutfitPresetDef | undefined => m.outfitPresets?.find((p) => p.id === id);
 
+/** An outfit is offered only if it can be worn as a complete set. */
+export function presetsFor(m: ModularManifest, bodyId: string, stage: LifeStage): OutfitPresetDef[] {
+  return (m.outfitPresets ?? []).filter((p) => (!p.stages || p.stages.includes(stage))
+    && Object.values(p.outfit).every((id) => !!findGarment(m, id)?.files[bodyId] && partAllowedForStage('garment', id, stage)));
+}
+
 /** Garments that have a file for the body (optionally only one slot). */
 export function garmentsFor(m: ModularManifest, bodyId: string, slot?: ModularSlot, stage?: LifeStage): GarmentDef[] {
   return m.garments.filter((g) => !!g.files[bodyId] && (slot === undefined || g.slot === slot) && partAllowedForStage('garment', g.id, stage));

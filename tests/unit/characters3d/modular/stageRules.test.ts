@@ -1,7 +1,8 @@
 // Which catalog parts each life stage may wear, the derived looks of every stage, and the stage-aware resolveLook.
 import { describe, expect, it } from 'vitest';
 import type { Appearance, LifeStage } from '../../../../src/core/types';
-import { facialHairFor, findGarment, garmentsFor, hairFor } from '../../../../src/characters/modular/manifest';
+import { facialHairFor, findGarment, garmentsFor, hairFor, presetsFor } from '../../../../src/characters/modular/manifest';
+import { applyPreset } from '../../../../src/characters/modular/equip';
 import { deriveModularLook, lookFor, resolveLook } from '../../../../src/characters/modular/look';
 import { partAllowedForStage } from '../../../../src/characters/modular/stageRules';
 import { ACCESSORY_SLOTS, MODULAR_SLOTS } from '../../../../src/characters/modular/types';
@@ -108,5 +109,42 @@ describe('resolveLook with a life stage', () => {
     const l = look({ outfits: { everyday: { top: 'blazer_missing', full: 'gown' } } });
     const { look: out } = resolveLook(l, m, 'baby');
     expect(out.outfits.everyday).toEqual({ top: 'tshirt_crew', bottom: 'trousers_straight' });
+  });
+});
+
+describe('curated outfits', () => {
+  it('fits complete sets on every listed age and build without conflicting pieces', () => {
+    for (const stage of STAGES) for (const body of m.bodies) {
+      const sets = presetsFor(m, body.id, stage);
+      expect(sets.length).toBeGreaterThan(2);
+      for (const p of sets) {
+        expect(p.outfit.full || (p.outfit.top && p.outfit.bottom)).toBeTruthy();
+        const l = look({ bodyId: body.id });
+        expect(applyPreset(m, l, 'everyday', p.id)).toEqual([]);
+        expect(l.outfits.everyday).toEqual(p.outfit);
+        expect(l.colors.garments).toEqual(p.colors);
+        expect(resolveLook(l, m, stage).issues).toEqual([]);
+      }
+    }
+    expect(presetsFor(m, 'ubc_male', 'baby').some((p) => p.id === 'honey')).toBe(true);
+    expect(presetsFor(m, 'ubc_male', 'adult').some((p) => p.id === 'honey')).toBe(false);
+  });
+
+  it('varies derived clothes, keeps colours independent, and respects a saved outfit', () => {
+    for (const stage of STAGES) {
+      const a = app('a');
+      const variants = new Set<string>();
+      for (const h of m.hairstyles) {
+        a.hair.styleId = h.id;
+        const l = lookFor(a, m, undefined, stage);
+        variants.add(JSON.stringify(l.outfits.everyday));
+        expect(l.outfits.everyday).toEqual(lookFor({ ...a, skin: '#ffbb88' }, m, undefined, stage).outfits.everyday);
+        const first = Object.keys(l.colors.garments)[0]!;
+        l.colors.garments[first]!.main = '#001122';
+        expect(lookFor(a, m, undefined, stage).colors.garments[first]!.main).not.toBe('#001122');
+        expect(lookFor({ ...a, modular: l }, m, undefined, stage)).toEqual(l);
+      }
+      expect(variants.size).toBeGreaterThan(2);
+    }
   });
 });

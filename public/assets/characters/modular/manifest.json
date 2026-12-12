@@ -12031,6 +12031,425 @@
      "main": "#2f2f33"
     }
    }
+  },
+  {
+   "id": "honey",
+   "label": "Honey bear",
+   "stages": [
+    "baby",
+    "toddler"
+   ],
+   "outfit": {
+    "full": "romper"
+   },
+   "colors": {
+    "romper": {
+     "main": "#3d9389"
+    }
+   }
+  },
+  {
+   "id": "bluebell",
+   "label": "Little explorer",
+   "stages": [
+    "baby",
+    "toddler"
+   ],
+   "outfit": {
+    "full": "dungaree_shorts"
+   },
+   "colors": {
+    "dungaree_shorts": {
+     "main": "#546da0"
+    }
+   }
+  },
+  {
+   "id": "berry",
+   "label": "Berry knit",
+   "stages": [
+    "baby",
+    "toddler"
+   ],
+   "outfit": {
+    "top": "sweater_crew",
+    "bottom": "leggings"
+   },
+   "colors": {
+    "sweater_crew": {
+     "main": "#aa485c"
+    },
+    "leggings": {
+     "main": "#463952"
+    }
+   }
+  },
+  {
+   "id": "playtime",
+   "label": "Playtime",
+   "stages": [
+    "toddler",
+    "child"
+   ],
+   "outfit": {
+    "top": "raglan_tee",
+    "bottom": "shorts_mid",
+    "shoes": "sneakers_low"
+   },
+   "colors": {
+    "raglan_tee": {
+     "main": "#247271"
+    },
+    "shorts_mid": {
+     "main": "#ba7950"
+    },
+    "sneakers_low": {
+     "main": "#eaab4d",
+     "sole": "#fff2db"
+    }
+   }
+  },
+  {
+   "id": "orchard",
+   "label": "Orchard",
+   "stages": [
+    "toddler",
+    "child"
+   ],
+   "outfit": {
+    "full": "pinafore_dress",
+    "shoes": "rain_boots"
+   },
+   "colors": {
+    "pinafore_dress": {
+     "main": "#b64b56"
+    },
+    "rain_boots": {
+     "main": "#e6a947",
+     "sole": "#694544"
+    }
+   }
+  },
+  {
+   "id": "puddle",
+   "label": "Puddle jump",
+   "stages": [
+    "toddler",
+    "child"
+   ],
+   "outfit": {
+    "full": "overalls",
+    "shoes": "sneakers_low"
+   },
+   "colors": {
+    "overalls": {
+     "main": "#36778b"
+    },
+    "sneakers_low": {
+     "main": "#d96954",
+     "sole": "#ffedce"
+    }
+   }
+  },
+  {
+   "id": "lakeside",
+   "label": "Lakeside",
+   "stages": [
+    "toddler",
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "tee_long",
+    "bottom": "shorts_mid",
+    "shoes": "sneakers_low"
+   },
+   "colors": {
+    "tee_long": {
+     "main": "#355282"
+    },
+    "shorts_mid": {
+     "main": "#cb8350"
+    },
+    "sneakers_low": {
+     "main": "#e5e3d4",
+     "sole": "#675442"
+    }
+   }
+  },
+  {
+   "id": "meadow",
+   "label": "Meadow",
+   "stages": [
+    "toddler",
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "full": "dress_tshirt",
+    "shoes": "sandals"
+   },
+   "colors": {
+    "dress_tshirt": {
+     "main": "#347967"
+    },
+    "sandals": {
+     "main": "#bd7952",
+     "sole": "#754b37"
+    }
+   }
+  },
+  {
+   "id": "alpine",
+   "label": "Alpine knit",
+   "stages": [
+    "toddler",
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "sweater_crew",
+    "bottom": "joggers",
+    "shoes": "sneakers_low"
+   },
+   "colors": {
+    "sweater_crew": {
+     "main": "#356576"
+    },
+    "joggers": {
+     "main": "#353952"
+    },
+    "sneakers_low": {
+     "main": "#db9166",
+     "sole": "#f6ece2"
+    }
+   }
+  },
+  {
+   "id": "trail",
+   "label": "Trail club",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "sweatshirt",
+    "bottom": "jeans_straight",
+    "shoes": "hiking_boots"
+   },
+   "colors": {
+    "sweatshirt": {
+     "main": "#b65339"
+    },
+    "jeans_straight": {
+     "main": "#374c70"
+    },
+    "hiking_boots": {
+     "main": "#925531",
+     "sole": "#382d2e"
+    }
+   }
+  },
+  {
+   "id": "pep",
+   "label": "Varsity",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "rugby_top",
+    "bottom": "skirt_aline",
+    "shoes": "sneakers_high"
+   },
+   "colors": {
+    "rugby_top": {
+     "main": "#334c74"
+    },
+    "skirt_aline": {
+     "main": "#9a4554"
+    },
+    "sneakers_high": {
+     "main": "#f3e4c9",
+     "sole": "#653532"
+    }
+   }
+  },
+  {
+   "id": "skate",
+   "label": "Skate park",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "hoodie_pullover",
+    "bottom": "joggers",
+    "shoes": "sneakers_high"
+   },
+   "colors": {
+    "hoodie_pullover": {
+     "main": "#6661a0"
+    },
+    "joggers": {
+     "main": "#34404e"
+    },
+    "sneakers_high": {
+     "main": "#e6b472",
+     "sole": "#f4ebdd"
+    }
+   }
+  },
+  {
+   "id": "picnic",
+   "label": "Picnic",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "full": "dress_aline",
+    "shoes": "ballet_flats"
+   },
+   "colors": {
+    "dress_aline": {
+     "main": "#ba505e"
+    },
+    "ballet_flats": {
+     "main": "#774041",
+     "sole": "#522d31"
+    }
+   }
+  },
+  {
+   "id": "park",
+   "label": "Park run",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "raglan_tee",
+    "bottom": "track_pants",
+    "shoes": "running_shoes"
+   },
+   "colors": {
+    "raglan_tee": {
+     "main": "#c25545"
+    },
+    "track_pants": {
+     "main": "#254867"
+    },
+    "running_shoes": {
+     "main": "#c24a38",
+     "sole": "#f9ede0"
+    }
+   }
+  },
+  {
+   "id": "market",
+   "label": "Market day",
+   "stages": [
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "blouse_long",
+    "bottom": "chinos",
+    "shoes": "loafers"
+   },
+   "colors": {
+    "blouse_long": {
+     "main": "#6a8159"
+    },
+    "chinos": {
+     "main": "#583d35"
+    },
+    "loafers": {
+     "main": "#884734",
+     "sole": "#422e2a"
+    }
+   }
+  },
+  {
+   "id": "gallery",
+   "label": "Gallery",
+   "stages": [
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "turtleneck",
+    "bottom": "skirt_midi",
+    "shoes": "ankle_boots"
+   },
+   "colors": {
+    "turtleneck": {
+     "main": "#633848"
+    },
+    "skirt_midi": {
+     "main": "#546887"
+    },
+    "ankle_boots": {
+     "main": "#432b29",
+     "sole": "#241d1c"
+    }
+   }
+  },
+  {
+   "id": "harbor",
+   "label": "Harbour",
+   "stages": [
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "longsleeve_scoop",
+    "bottom": "jeans_flared",
+    "shoes": "sneakers_low"
+   },
+   "colors": {
+    "longsleeve_scoop": {
+     "main": "#267075"
+    },
+    "jeans_flared": {
+     "main": "#375477"
+    },
+    "sneakers_low": {
+     "main": "#f4dfc1",
+     "sole": "#977058"
+    }
+   }
   }
  ],
  "facialHair": [

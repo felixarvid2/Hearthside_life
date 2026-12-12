@@ -127,3 +127,28 @@ describe('stage anchors', () => {
     expect(POSTURE_ANCHORS.seated.modular.a.seatHeight).toBeGreaterThan(MODULAR_STAGE_SEATED.child!.a.seatHeight);
   });
 });
+
+describe('growing up', () => {
+  it.each(BODIES)('changes the face reversibly on frame %s without changing another person', async (_frame, bodyId) => {
+    const cache = testCache(), clips = await allClips();
+    const a = new ModularCharacter(cache, m, clips), b = new ModularCharacter(cache, m, clips);
+    const l = look({ bodyId });
+    const face = (c: ModularCharacter) => {
+      const group = c.root.getObjectByName('Body_head')!;
+      const mesh = group.children.find((o) => ((o as THREE.Mesh).material as THREE.Material).name === 'M_Skin') as THREE.SkinnedMesh;
+      return mesh.geometry.getAttribute('position').array.slice();
+    };
+    await a.apply(l, 'everyday', 'adult');
+    await b.apply(l, 'everyday', 'adult');
+    const rest = face(a);
+    await a.apply(l, 'everyday', 'baby');
+    const baby = face(a);
+    expect(baby).not.toEqual(rest);
+    expect(face(b)).toEqual(rest);
+    await a.apply(l, 'everyday', 'child');
+    expect(face(a)).not.toEqual(baby);
+    await a.apply(l, 'everyday', 'adult');
+    expect(face(a)).toEqual(rest);
+    a.dispose(); b.dispose();
+  });
+});

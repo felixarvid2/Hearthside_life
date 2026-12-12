@@ -5,7 +5,7 @@
  * Runtime assets live under public/assets/characters/modular/ and are listed in its manifest.json.
  * Every id here is stable: regenerating an asset keeps its id and filename, so saved people keep their look.
  */
-import type { Hex, OutfitCategory } from '../../core/types';
+import type { Hex, LifeStage, OutfitCategory } from '../../core/types';
 
 /** Version of `ModularLook`. Bump it and add a step to `migrateModularLook` (look.ts) when the shape changes. */
 export const MODULAR_LOOK_VERSION = 2;
@@ -177,6 +177,8 @@ export type FacialHairDef = HairstyleDef;
 
 /** A named outfit: slot -> garment id, optionally with garment colours (garment id -> color region id -> color). */
 export interface OutfitPresetDef {
+  /** Curated for these ages. Unspecified presets are available wherever the pieces fit. */
+  stages?: LifeStage[];
   id: string;
   label: string;
   outfit: Partial<Record<ModularSlot, string>>;

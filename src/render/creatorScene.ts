@@ -155,7 +155,8 @@ export class CreatorScene {
     // keep turning the short way from the current yaw
     const k = Math.round((this.targetYaw - yaw) / (Math.PI * 2));
     this.targetYaw = yaw + k * Math.PI * 2;
-    this.cam.ty = (v === 'face' ? 1.56 : 0.95) * this.stageK;
+    const lift = this.view?.modular && this.view.lifeStage !== 'baby' ? 0.034 : 0;
+    this.cam.ty = (v === 'face' ? 1.56 : 0.95 + lift) * this.stageK;
     this.cam.th = (v === 'face' ? 0.8 : 1.95) * this.stageK;
     this.cam.t = this.reducedMotion ? 1 : 0;
     if (this.reducedMotion) { this.yaw = this.targetYaw; this.cam.y = this.cam.ty; this.cam.h = this.cam.th; }
@@ -205,7 +206,10 @@ export class CreatorScene {
 
     this.yaw += (this.targetYaw - this.yaw) * Math.min(1, dt * 8);
     v.root.rotation.y = this.yaw;
-    v.root.position.set(0, 0.06 - v.floorDrop, 0);
+    // The UBC idle clip sinks the soles about 3.6 cm below the rig origin
+    // at adult scale. Keep shoes visible above the preview platform.
+    const soles = v.modular && v.lifeStage !== 'baby' ? 0.036 * v.root.scale.y : 0;
+    v.root.position.set(0, 0.06 + soles - v.floorDrop, 0);
     this.anchorFace(v);
     if (this.cam.t < 1) {
       const t0 = this.cam.t;

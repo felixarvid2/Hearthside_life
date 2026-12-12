@@ -10,9 +10,10 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { AnimId } from '../../core/anim';
 import type { Hex, LifeStage, OutfitCategory, Posture } from '../../core/types';
 import { Animator } from '../animation';
-import { CHILD_MOTION_BONES, CRADLE_PAIRS, CURL_BONES, RECLINE_LEAN, STANCE_BONES, STOOP_BONES, applyChildMotion, applyCradle, applyCurl, applyStance, applyStoop, bindBones, rotateInModel, stageLook } from '../stagePose';
+import { CHILD_MOTION_BONES, CRADLE_PAIRS, CURL_BONES, RECLINE_LEAN, STANCE_BONES, STOOP_BONES, aimBone, applyChildMotion, applyCradle, applyCurl, applyStance, applyStoop, bindBones, rotateInModel, stageLook } from '../stagePose';
 import type { BindBone } from '../stagePose';
 import type { ModularAssetCache } from './cache';
+import { tailor, lineShirt, setLining } from './fabric';
 import { shadeLocks, softenFace } from './face';
 import { outfitFor, resolveLook } from './look';
 import { hipRatio, scaledClipsFor } from './retarget';
@@ -26,6 +27,8 @@ type PartDef = GarmentDef | HairstyleDef | FacialHairDef;
 type PartKey = ModularSlot | 'hair' | 'facialHair';
 
 interface BodyInstance {
+  youth: { value: number };
+  lining: THREE.Vector4;
   def: BodyPresetDef;
   rig: RigProfile;
   url: string;
@@ -69,6 +72,7 @@ interface MaskedMesh {
   region: BodyRegion | null;
   geometry: THREE.BufferGeometry;
   hidden: THREE.BufferAttribute;
+  shapeFace?: (stage: LifeStage) => void;
 }
 
 interface PartInstance {
@@ -479,6 +483,18 @@ export class ModularCharacter {
     } else {
       this.motionW.idle = this.motionW.walk = this.motionW.sit = 0;
     }
+    // The preview sits on the floor, whereas the chair clip hangs the shins down.
+    if (this.stage === 'baby' && this.babyUpright) {
+      save(['calf_l', 'calf_r', 'foot_l', 'foot_r', 'Head']);
+      for (const side of ['l', 'r']) {
+        const calf = bones.get('calf_' + side), bind = body.calfBind.get('calf_' + side);
+        if (calf && bind) aimBone(calf, bind, _mp.set(side === 'l' ? 0.23 : -0.23, -0.035, 1), 0, 1);
+        const foot = bones.get('foot_' + side);
+        if (foot) rotateInModel(foot, PITCH_AXIS, 0.05);
+      }
+      const head = bones.get('Head');
+      if (head) rotateInModel(head, PITCH_AXIS, -0.12);
+    }
     const head = bones.get('Head');
     if (head && this.idleWeight) rotateInModel(head, PITCH_AXIS, -0.155 * this.idleWeight);
     this.cradleWeight = ease(this.cradleWeight, this.cradleOn ? 1 : 0, 4);
@@ -605,6 +621,10 @@ export class ModularCharacter {
   private refreshAppearance(): void {
     const body = this.body;
     if (!body) return;
+    const suit = this.garments.get('full');
+    const fabric = suit && (suit.def as GarmentDef).colorRegions[0];
+    const tint = suit && fabric && (this.look.colors.garments[suit.id]?.[fabric.id] ?? fabric.default);
+    setLining(body.lining, suit?.id, tint ? hexColor(tint) : undefined);
     const hidden = new Set<BodyRegion>();
     for (const p of this.garments.values()) for (const r of (p.def as GarmentDef).hides) hidden.add(r);
     for (const r of BODY_REGIONS) { const n = body.regions.get(r); if (n) n.visible = !hidden.has(r); }
@@ -613,6 +633,9 @@ export class ModularCharacter {
       const arr = m.hidden.array as Float32Array;
       arr.fill(m.region && hidden.has(m.region) ? 1 : 0);
       for (const p of this.garments.values()) {
+        // For bibs and rompers the exposed upper panel carries the fabric
+        // continuously over the shoulders, including between strap islands.
+        if (p === suit && body.lining.w && (m.region === 'chest' || m.region === 'neck' || m.region?.startsWith('upperarm'))) continue;
         const bits = p.mask?.get(m.key);
         if (bits && bits.length === arr.length) for (let i = 0; i < arr.length; i++) if (bits[i]) arr[i] = 1;
       }
@@ -629,7 +652,8 @@ export class ModularCharacter {
     this.refreshSkinMap(body);
     for (const e of body.eyes) hexColor(this.look.colors.eyes, e.uniform.value);
     const hairColor = hexColor(this.look.colors.hair);
-    for (const m of body.brows) (m as THREE.MeshStandardMaterial).color?.copy(hairColor);
+    const browTint = hairColor.clone().lerp(skin, body.youth.value * (this.stage === 'baby' ? 0.36 : 0.18));
+    for (const m of body.brows) (m as THREE.MeshStandardMaterial).color?.copy(browTint);
 
     for (const p of this.garments.values()) {
       const g = p.def as GarmentDef;
@@ -748,9 +772,10 @@ export class ModularCharacter {
       const { geometry, hidden } = ownGeometry(mesh.geometry);
       mesh.geometry = geometry;
       const region = (BODY_REGIONS as readonly string[]).includes(group.slice(5)) ? (group.slice(5) as BodyRegion) : null;
-      if (region === 'head' && !Array.isArray(mesh.material)) softenFace(geometry, def, mesh.material.name);
-      return { mesh, key, region, geometry, hidden };
+      const shapeFace = region === 'head' && !Array.isArray(mesh.material) ? softenFace(geometry, def, mesh.material.name) : undefined;
+      return { mesh, key, region, geometry, hidden, shapeFace };
     });
+    const youth = { value: 0 }, lining = new THREE.Vector4(0, 0, 0, 0);
     for (const { mat } of skin) {
       // The shipped GLBs omit metallicFactor, which glTF defaults to solid metal.
       const surface = mat as THREE.MeshStandardMaterial;
@@ -758,6 +783,7 @@ export class ModularCharacter {
       surface.roughness = 0.78;
       surface.normalScale?.multiplyScalar(0.32);
       patchSkin(mat);
+      lineShirt(mat, def, youth, lining);
     }
     const eyes: BodyInstance['eyes'] = [];
     if (def.iris) {
@@ -789,7 +815,7 @@ export class ModularCharacter {
     const pelvis = bones.get('pelvis');
     this.body = {
       def, rig: this.manifest.rigs.find((r) => r.id === def.rig) as RigProfile, url, scene, bones, inverses, regions, meshes, skeletons,
-      materials: [...cloned.values()], skin, eyes, brows, masked,
+      materials: [...cloned.values()], skin, eyes, brows, masked, youth, lining,
       youngSkin: { pending: new Set(), adult: new Map(skin.map((x) => [x.mat, (x.mat as THREE.MeshStandardMaterial).map ?? null])), maps: new Map() }, crownAboveHead: Math.max(0.1, def.height - headY),
       stageRig: new StageRig(bones, def.height), cradleBind, calfBind, pelvisLength: pelvis ? pelvis.position.length() : 0,
     };
@@ -800,6 +826,8 @@ export class ModularCharacter {
 
   /** Puts the life stage's proportions on the body, scales the figure and starts an animator whose clips fit the new hip height. */
   private applyStage(body: BodyInstance): void {
+    body.youth.value = proportionsFor(this.stage).young;
+    for (const m of body.masked) m.shapeFace?.(this.stage);
     this.fit = body.stageRig.apply(this.stage, body.def.proportions);
     this.root.scale.setScalar(this.fit.rootScale);
     body.crownAboveHead = this.fit.crownAboveHead;
@@ -823,7 +851,12 @@ export class ModularCharacter {
     const materials: THREE.Material[] = [];
     const meshes: THREE.Mesh[] = [];
     const skeletons: THREE.Skeleton[] = [];
-    const ownMat = (m: THREE.Material) => { const c = m.clone(); materials.push(c); return c; };
+    const ownMat = (m: THREE.Material) => {
+      const c = m.clone();
+      if ('slot' in def) tailor(c, def, body.def, body.youth);
+      materials.push(c);
+      return c;
+    };
     const sources: THREE.Mesh[] = [];
     gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) sources.push(o as THREE.Mesh); });
     const fail = (why: string) => { for (const m of materials) m.dispose(); for (const s of skeletons) s.dispose(); return `rig-mismatch: ${label} ${why}`; };
