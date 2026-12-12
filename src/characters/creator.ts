@@ -473,7 +473,7 @@ export class CreatorSession {
           p.voice = { preset: Object.keys(c.voices ?? {})[0] ?? '', pitch: 0 }; p.walkStyle = DEFAULT_WALK_STYLE;
           p.romance = { interestedIn: ['any'], open: true }; p.bio = '';
           break;
-        case 'face': a.skin = def.skin; a.face = { ...def.face, browColor: browFor(a.hair.color) }; break;
+        case 'face': a.skin = def.skin; a.face = { ...def.face, browColor: browFor(a.hair.color) }; this.resetModular(p, 'face'); break;
         case 'body': a.body = def.body; a.bodyPresetId = null; this.resetModular(p, 'body'); break;
         case 'hair': a.hair = def.hair; this.resetModular(p, 'hair'); break;
         case 'clothing': p.outfits = plainWardrobe(c); this.resetModular(p, 'clothing'); break;
@@ -893,7 +893,7 @@ export class CreatorSession {
   }
 
   /** Randomize hook: re-rolls parts of the stored (or materialized) modular look of a modular member. */
-  private randomModular(p: PersonDraft, parts: { body?: boolean; hair?: boolean; clothing?: boolean }): void {
+  private randomModular(p: PersonDraft, parts: { face?: boolean; body?: boolean; hair?: boolean; clothing?: boolean }): void {
     const m = this.modularDef;
     if (!m || !modularStage(p.lifeStage)) return;
     const look = lookFor(p.appearance, m, undefined, p.lifeStage);
@@ -902,10 +902,18 @@ export class CreatorSession {
       // any body of that frame: its default, or a second build of it
       const ofFrame = m.bodies.filter((b) => (b.frame ?? (m.defaults.bodyByFrame.a === b.id ? 'a' : m.defaults.bodyByFrame.b === b.id ? 'b' : null)) === p.appearance.frame);
       look.bodyId = ofFrame.length > 0 ? this.rng.pick(ofFrame).id : m.defaults.bodyByFrame[p.appearance.frame];
-      randomizeLook(m, look, this.rng, { body: false });
-      const def = findBody(m, look.bodyId);
+    }
+    // Face and body are locked independently, even when they share one GLB.
+    if (parts.body || parts.face) {
+      const previous = look.morphs;
       look.morphs = {};
-      for (const mo of def?.morphs ?? []) if (mo.group !== 'stage') look.morphs[mo.id] = round3(this.rng.range(mo.range[0], mo.range[1]));
+      for (const mo of findBody(m, look.bodyId)?.morphs ?? []) {
+        if (mo.group === 'stage') continue;
+        const [min, max] = mo.range;
+        const value = previous[mo.id];
+        if (parts[mo.group]) look.morphs[mo.id] = round3(this.rng.range(min, max));
+        else if (value !== undefined) look.morphs[mo.id] = Math.max(min, Math.min(value, max));
+      }
     }
     p.appearance.modular = look;
     randomizeLook(m, look, this.rng, { hair: !!parts.hair, clothing: !!parts.clothing, stage: p.lifeStage });
@@ -913,13 +921,17 @@ export class CreatorSession {
   }
 
   /** Reset hook: puts one category of a stored modular look back to what the manifest derives for this person. */
-  private resetModular(p: PersonDraft, category: 'body' | 'hair' | 'clothing'): void {
+  private resetModular(p: PersonDraft, category: 'face' | 'body' | 'hair' | 'clothing'): void {
     const m = this.modularDef;
     const look = p.appearance.modular;
     if (!m || !look || !modularStage(p.lifeStage)) return;
     const def = deriveModularLook(p.appearance, m, undefined, p.lifeStage);
-    if (category === 'body') { look.bodyId = def.bodyId; look.morphs = {}; }
-    else if (category === 'hair') { look.hairId = def.hairId; look.facialHairId = def.facialHairId; }
+    if (category === 'body' || category === 'face') {
+      if (category === 'body') look.bodyId = def.bodyId;
+      const keep = category === 'body' ? 'face' : 'body';
+      const morphs = findBody(m, look.bodyId)?.morphs ?? [];
+      look.morphs = Object.fromEntries(Object.entries(look.morphs).filter(([id]) => morphs.some((mo) => mo.id === id && mo.group === keep)));
+    } else if (category === 'hair') { look.hairId = def.hairId; look.facialHairId = def.facialHairId; }
     else look.outfits = def.outfits;
     p.appearance.modular = resolveLook(look, m, p.lifeStage).look;
   }
@@ -1236,7 +1248,10 @@ export class CreatorSession {
             randomizeHair(this.rng, this.content, p.appearance, p.lifeStage);
             this.randomModular(p, { hair: true });
             break;
-          case 'face': randomizeFace(this.rng, this.content, p.appearance); break;
+          case 'face':
+            randomizeFace(this.rng, this.content, p.appearance);
+            this.randomModular(p, { face: true });
+            break;
           case 'clothing':
             // Defaults follow the person's presentation; a full randomize may cross over now and then.
             p.outfits = defaultWardrobe(this.content, this.rng, {

@@ -10,9 +10,10 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { AnimId } from '../../core/anim';
 import type { Hex, LifeStage, OutfitCategory, Posture } from '../../core/types';
 import { Animator } from '../animation';
-import { CHILD_MOTION_BONES, CRADLE_PAIRS, CURL_BONES, RECLINE_LEAN, STANCE_BONES, STOOP_BONES, applyChildMotion, applyCradle, applyCurl, applyStance, applyStoop, bindBones, stageLook } from '../stagePose';
+import { CHILD_MOTION_BONES, CRADLE_PAIRS, CURL_BONES, RECLINE_LEAN, STANCE_BONES, STOOP_BONES, applyChildMotion, applyCradle, applyCurl, applyStance, applyStoop, bindBones, rotateInModel, stageLook } from '../stagePose';
 import type { BindBone } from '../stagePose';
 import type { ModularAssetCache } from './cache';
+import { shadeLocks, softenFace } from './face';
 import { outfitFor, resolveLook } from './look';
 import { hipRatio, scaledClipsFor } from './retarget';
 import { StageRig, proportionsFor } from './stageProportions';
@@ -42,7 +43,7 @@ interface BodyInstance {
    * The skin materials' own maps and the loose skin textures (BodyPresetDef.youngSkin / .skin) by URL: an entry once a
    * reference is asked for, its texture once it has loaded (a copy with the own map's settings).
    */
-  youngSkin: { adult: Map<THREE.Material, THREE.Texture | null>; maps: Map<string, THREE.Texture | null> };
+  youngSkin: { pending: Set<string>; adult: Map<THREE.Material, THREE.Texture | null>; maps: Map<string, THREE.Texture | null> };
   /** Cloned eye materials with their iris tint uniform (kept so recoloring after compile works). */
   eyes: Array<{ mat: THREE.Material; uniform: { value: THREE.Color } }>;
   /** Cloned eyebrow materials (colored like the hair). */
@@ -84,6 +85,7 @@ interface PartInstance {
   materials: THREE.Material[];
 }
 
+const PITCH_AXIS = new THREE.Vector3(1, 0, 0);
 const SKIN_JOINT_TONE = 0.86;
 const FALLBACK_RIG: Pick<RigProfile, 'bindTolerance' | 'bindToleranceDeg'> = { bindTolerance: 0.002, bindToleranceDeg: 0.5 };
 
@@ -180,13 +182,21 @@ function ownGeometry(src: THREE.BufferGeometry): { geometry: THREE.BufferGeometr
 }
 
 /** Skin material patch: triangles whose three vertices are covered (interpolated aHidden > 0.999) are discarded. */
-function patchCoverDiscard(mat: THREE.Material): void {
+function patchSkin(mat: THREE.Material): void {
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', 'attribute float aHidden;\nvarying float vHidden;\nvoid main() {')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHidden = aHidden;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'varying float vHidden;\nvoid main() {\n  if (vHidden > 0.999) discard;');
+      .replace('void main() {', 'varying float vHidden;\nvoid main() {\n  if (vHidden > 0.999) discard;')
+      // ACES compresses low values to near-black. Keep detail in shaded skin
+      // without changing its hue, bright highlights or untonemapped portraits.
+      .replace('#include <tonemapping_fragment>', `
+        #ifdef TONE_MAPPING
+          float peak = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
+          gl_FragColor.rgb *= 1.0 + 0.045 / (0.04 + peak);
+        #endif
+        #include <tonemapping_fragment>`);
   };
   mat.customProgramCacheKey = () => 'modular-cover-discard';
   mat.needsUpdate = true;
@@ -207,7 +217,11 @@ function patchIris(mat: THREE.Material, iris: NonNullable<BodyPresetDef['iris']>
     float irisMask = (1.0 - smoothstep(${f(iris.radius - iris.feather)}, ${f(iris.radius + iris.feather)}, irisD))
       * smoothstep(${f(iris.pupil - iris.feather)}, ${f(iris.pupil + iris.feather)}, irisD);
     float irisLum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-    diffuseColor.rgb = mix(diffuseColor.rgb, uIrisColor * (irisLum / ${f(iris.refLuminance)}), irisMask);
+    // Keep the painted catchlight white and the outer rim darker than the iris.
+    float ring = smoothstep(${f(iris.radius * 0.72)}, ${f(iris.radius)}, irisD);
+    vec3 tint = uIrisColor * min(irisLum / ${f(iris.refLuminance)}, 1.6) * (1.0 - 0.62 * ring);
+    float highlight = smoothstep(0.25, 0.8, irisLum);
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(tint, vec3(1.0), highlight), irisMask);
   }
   #endif`);
   };
@@ -239,6 +253,7 @@ export class ModularCharacter {
   private cradleWeight = 0;
   private stoopWeight = 0;
   private stanceWeight = 0;
+  private idleWeight = 0;
   /** A child's own movement (stagePose.applyChildMotion): cross-fading weights, a running clock and a per-person offset. */
   private motionW = { idle: 0, walk: 0, sit: 0 };
   private motionTime = 0;
@@ -323,6 +338,11 @@ export class ModularCharacter {
   /** Standing height of the body in metres. */
   get height(): number { return (this.body?.def.height ?? 1.8) * this.root.scale.y; }
 
+  get bodyId(): string { return this.look.bodyId; }
+
+  /** A portrait must not cache the fallback adult map while the stage texture loads. */
+  get loadingSkin(): boolean { return !!this.body?.youngSkin.pending.size; }
+
   get lifeStage(): LifeStage { return this.stage; }
 
   /** Size of the head relative to the figure (1 for adults). */
@@ -401,7 +421,13 @@ export class ModularCharacter {
     if (needStoop) save(STOOP_BONES);
     if (needCurl) save(CURL_BONES.map(([n]) => n));
     if (needCradle) save(Object.keys(CRADLE_PAIRS));
-    const stance = look.stance ?? 0;
+    // The shared idle clip looks down with a wide fighting stance. Relax it only
+    // while standing at rest, leaving walking, gestures and held objects alone.
+    const resting = animator.cycle?.clip === 'Idle_Loop' && !this.cradleOn;
+    this.idleWeight = THREE.MathUtils.damp(this.idleWeight, resting ? 1 : 0, 12, dt);
+    if (this.idleWeight < 0.001) this.idleWeight = 0;
+    if (this.idleWeight) save(['Head']);
+    const stance = look.stance ?? (0.075 * this.idleWeight);
     if (stance && !this.cradleOn) save(STANCE_BONES);
     const motion = this.childMotion ? look.motion : undefined;
     if (motion && !this.cradleOn) save(CHILD_MOTION_BONES);
@@ -453,6 +479,8 @@ export class ModularCharacter {
     } else {
       this.motionW.idle = this.motionW.walk = this.motionW.sit = 0;
     }
+    const head = bones.get('Head');
+    if (head && this.idleWeight) rotateInModel(head, PITCH_AXIS, -0.155 * this.idleWeight);
     this.cradleWeight = ease(this.cradleWeight, this.cradleOn ? 1 : 0, 4);
     if (this.cradleWeight > 0) applyCradle(bones, body.cradleBind, this.cradleWeight);
   }
@@ -648,6 +676,7 @@ export class ModularCharacter {
     const url = path ? this.cache.urlFor(path) : null;
     if (url && !ys.maps.has(url)) {
       ys.maps.set(url, null);
+      ys.pending.add(url);
       this.cache.acquireTexture(url).then((tex) => {
         if (this.body !== body || this.disposed) { this.cache.releaseTexture(url); return; }
         const ref = [...ys.adult.values()].find((t) => t) ?? null;
@@ -656,7 +685,7 @@ export class ModularCharacter {
         map.needsUpdate = true;
         ys.maps.set(url, map);
         this.refreshSkinMap(body);
-      }, () => { /* no texture: the file's map stays */ });
+      }, () => { /* no texture: the file's map stays */ }).finally(() => ys.pending.delete(url));
     }
     const loose = url ? ys.maps.get(url) ?? null : null;
     for (const s of body.skin) {
@@ -707,7 +736,8 @@ export class ModularCharacter {
     for (const r of BODY_REGIONS) { const n = scene.getObjectByName(`Body_${r}`); if (n) regions.set(r, n); }
     const skin: BodyInstance['skin'] = [];
     def.skinMaterials.forEach((name, i) => { for (const c of cloned.values()) if (c.name === name) skin.push({ mat: c, tone: i === 0 ? 1 : SKIN_JOINT_TONE }); });
-    for (const m of meshes) m.frustumCulled = false;
+    // The creator enables shadows on the root before these meshes finish loading.
+    for (const m of meshes) { m.frustumCulled = false; m.castShadow = this.root.castShadow; }
     const masked: MaskedMesh[] = meshes.map((mesh) => {
       // mask keys are '<Body_region>/<primitive index>': the primitive's position among its group's skinned children
       let n: THREE.Object3D | null = mesh;
@@ -718,9 +748,17 @@ export class ModularCharacter {
       const { geometry, hidden } = ownGeometry(mesh.geometry);
       mesh.geometry = geometry;
       const region = (BODY_REGIONS as readonly string[]).includes(group.slice(5)) ? (group.slice(5) as BodyRegion) : null;
+      if (region === 'head' && !Array.isArray(mesh.material)) softenFace(geometry, def, mesh.material.name);
       return { mesh, key, region, geometry, hidden };
     });
-    for (const s of skin) patchCoverDiscard(s.mat);
+    for (const { mat } of skin) {
+      // The shipped GLBs omit metallicFactor, which glTF defaults to solid metal.
+      const surface = mat as THREE.MeshStandardMaterial;
+      surface.metalness = 0;
+      surface.roughness = 0.78;
+      surface.normalScale?.multiplyScalar(0.32);
+      patchSkin(mat);
+    }
     const eyes: BodyInstance['eyes'] = [];
     if (def.iris) {
       for (const name of def.eyeMaterials ?? []) {
@@ -752,10 +790,10 @@ export class ModularCharacter {
     this.body = {
       def, rig: this.manifest.rigs.find((r) => r.id === def.rig) as RigProfile, url, scene, bones, inverses, regions, meshes, skeletons,
       materials: [...cloned.values()], skin, eyes, brows, masked,
-      youngSkin: { adult: new Map(skin.map((x) => [x.mat, (x.mat as THREE.MeshStandardMaterial).map ?? null])), maps: new Map() }, crownAboveHead: Math.max(0.1, def.height - headY),
+      youngSkin: { pending: new Set(), adult: new Map(skin.map((x) => [x.mat, (x.mat as THREE.MeshStandardMaterial).map ?? null])), maps: new Map() }, crownAboveHead: Math.max(0.1, def.height - headY),
       stageRig: new StageRig(bones, def.height), cradleBind, calfBind, pelvisLength: pelvis ? pelvis.position.length() : 0,
     };
-    this.stoopWeight = this.stanceWeight = this.cradleWeight = this.reclineWeight = this.curlWeight = 0;
+    this.stoopWeight = this.idleWeight = this.stanceWeight = this.cradleWeight = this.reclineWeight = this.curlWeight = 0;
     this.fxSaved.clear();
     this.applyStage(this.body);
   }
@@ -818,6 +856,9 @@ export class ModularCharacter {
         skeletons.push(sk);
       }
       const mesh = new THREE.SkinnedMesh(src.geometry, Array.isArray(src.material) ? src.material.map(ownMat) : ownMat(src.material));
+      if (key === 'hair' && src.geometry.hasAttribute('color') && src.geometry.hasAttribute('uv') && !Array.isArray(mesh.material)) {
+        shadeLocks(mesh.material);
+      }
       mesh.name = src.name; mesh.frustumCulled = false; mesh.castShadow = cast;
       copyMorphNames(src, mesh);
       mesh.bind(sk, src.bindMatrix);

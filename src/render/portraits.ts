@@ -65,7 +65,7 @@ export class PortraitRenderer {
     const queued = () => new Promise<string>((resolve) => { this.queue.push({ key, appearance: structuredClone(appearance), outfit: structuredClone(outfit), lifeStage, resolve }); });
     // a generated hairstyle is drawn as soon as its GLB is loaded: wait for it so the cached portrait never shows the stand-in
     const def = this.content.hair[appearance.hair.styleId];
-    if (isMeshHair(def) && !this.assets.aiHair?.has(def.id)) return loadAiHair(this.assets, def.id, def.build.asset as string).then(queued);
+    if (!this.assets.modular && isMeshHair(def) && !this.assets.aiHair?.has(def.id)) return loadAiHair(this.assets, def.id, def.build.asset as string).then(queued);
     return queued();
   }
 
@@ -121,8 +121,10 @@ export class PortraitRenderer {
     v.headTop(this.head);
     // smaller people are framed closer, so a child's head fills the portrait about as much as an adult's
     const rel = Math.max(0.45, (lifeStage === 'baby' ? 0.5 : STAGE_HEIGHTS[lifeStage]) / STAGE_HEIGHTS.adult);
-    const lookY = this.head.y - 0.2 * rel;
-    const dist = 1.55 * rel ** 0.8;
+    // Use the head's actual scale for the modular rig, including seated babies.
+    const headSize = v.modular ? v.bone('Head')?.getWorldScale(new THREE.Vector3()).y : undefined;
+    const lookY = this.head.y - (headSize ? 0.145 * headSize : 0.2 * rel);
+    const dist = headSize ? 1.22 * headSize : 1.55 * rel ** 0.8;
     this.camera.position.set(0.18 * rel, lookY + 0.06 * rel, dist);
     this.camera.lookAt(0, lookY - 0.02 * rel, 0);
     this.camera.updateProjectionMatrix();

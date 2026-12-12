@@ -6,7 +6,7 @@ import { OUTFIT_CATEGORIES } from '../../core/types';
 import type { ContentDB } from '../../content/types';
 import { findBody, findFacialHair, findGarment, findHair } from './manifest';
 import { conflicts } from './restrictions';
-import { applyStageRules, defaultHairFor, defaultOutfitFor } from './stageRules';
+import { applyStageRules, defaultHairFor, defaultOutfitFor, partAllowedForStage } from './stageRules';
 import { MODULAR_LOOK_VERSION, MODULAR_SLOTS } from './types';
 import type { ModularLook, ModularManifest, ModularOutfit, ModularSlot } from './types';
 
@@ -74,21 +74,44 @@ function readLook(r: Record<string, unknown>, version: 1 | 2): ModularLook | nul
   return out;
 }
 
-/**
- * The look of a person who has no `appearance.modular`: manifest defaults plus the colors of their classic appearance. A baby,
- * toddler, child or teen gets the small simple outfit and hair of their stage (stageRules.ts); every stage has a look.
- */
+// Use the closest fitted cut when a classic look first appears in the modular style.
+// Matching ids (e.g. bob-chin -> bob_chin) need no entry here.
+const classicCuts = new Map(Object.entries({
+  buzz: 'buzz_cut', 'crop-side-part': 'side_part_short', 'curly-top': 'curly_medium',
+  'waves-shoulder': 'wavy_medium', 'bun-top': 'top_bun', 'afro-coily': 'afro_short',
+  'braids-twin': 'braids_two', 'fade-crop': 'crew_cut', quiff: 'short_textured',
+  'curly-crop': 'curly_short', 'locs-medium': 'dreads_short', 'waves-long': 'long_wavy',
+  'bun-messy': 'messy_bun', 'layered-shoulder': 'layered_medium', 'afro-puffs': 'space_buns',
+  'man-bun': 'top_knot', pompadour: 'side_swept', 'twin-tails': 'pigtails',
+}));
+
+/** Derive a look without modifying the save. Only use parts fitted to this body and life stage. */
 export function deriveModularLook(appearance: Appearance, manifest: ModularManifest, _content?: ContentDB, stage?: LifeStage): ModularLook {
   const bodyId = manifest.defaults.bodyByFrame[appearance.frame];
   const outfit: ModularOutfit = defaultOutfitFor(manifest, bodyId, stage);
+  const { styleId, facialHairId } = appearance.hair;
+  const cut = classicCuts.get(styleId) ?? styleId?.replaceAll('-', '_');
+  const hair = cut && stage !== 'baby' && partAllowedForStage('hair', cut, stage) ? findHair(manifest, cut) : undefined;
+  const beard = facialHairId && partAllowedForStage('facial', facialHairId, stage)
+    ? findFacialHair(manifest, facialHairId.replaceAll('-', '_')) : undefined;
+  const params = appearance.face?.params;
+  const values: Record<string, number | undefined> = {
+    nose_width: params?.noseWidth, mouth_width: params?.mouthWidth, jaw_width: params?.jawWidth,
+    chin_length: params?.chin, weight: appearance.body?.build,
+  };
+  const morphs: Record<string, number> = {};
+  for (const { id, range, group } of findBody(manifest, bodyId)?.morphs ?? []) {
+    const value = values[id];
+    if (group !== 'stage' && value && Number.isFinite(value)) morphs[id] = Math.max(range[0], Math.min(value, range[1]));
+  }
   return {
     v: MODULAR_LOOK_VERSION,
     bodyId,
-    hairId: defaultHairFor(manifest, bodyId, stage),
-    facialHairId: null,
+    hairId: hair?.files[bodyId] ? hair.id : defaultHairFor(manifest, bodyId, stage),
+    facialHairId: beard?.files[bodyId] ? beard.id : null,
     outfits: { everyday: outfit },
     colors: { skin: appearance.skin, eyes: appearance.face?.eyeColor ?? manifest.defaults.eyeColor, hair: appearance.hair.color, garments: {} },
-    morphs: {},
+    morphs,
   };
 }
 

@@ -60,6 +60,28 @@ describe('deriveModularLook', () => {
     expect(l.outfits.everyday).toEqual({}); // shell_top is only fitted to the male body
     expect(deriveModularLook(appearance('a'), m).outfits.everyday).toEqual({ top: 'shell_top' });
   });
+  it('carries fitted classic features across without altering the save or assigning adult cuts to children', () => {
+    const m = realManifest(), a = appearance();
+    a.hair.styleId = 'slick-back';
+    a.hair.facialHairId = 'beard-short';
+    a.body.build = -0.8;
+    a.face.params = { noseWidth: 0.4, mouthWidth: -0.2, jawWidth: 0.3, chin: 0.2 };
+    const before = structuredClone(a);
+    const adult = lookFor(a, m, undefined, 'adult');
+    expect(adult).toMatchObject({
+      hairId: 'slick_back', facialHairId: 'beard_short',
+      morphs: { weight: -0.5, nose_width: 0.4, mouth_width: -0.2, jaw_width: 0.3, chin_length: 0.2 },
+    });
+    expect(resolveLook(adult, m, 'adult').issues).toEqual([]);
+    expect(lookFor(a, m, undefined, 'child')).toMatchObject({ hairId: m.defaults.hairstyle, facialHairId: null });
+    expect(a).toEqual(before);
+    a.hair.styleId = 'waves-long';
+    expect(lookFor(a, m).hairId).toBe('long_wavy');
+    expect(lookFor(a, m, undefined, 'baby').hairId).toBe('buzz_cut');
+    a.modular = look({ hairId: null });
+    expect(lookFor(a, m)).toEqual(a.modular);
+  });
+
   it('lookFor prefers a readable stored look', () => {
     const m = testManifest();
     const a = { ...appearance(), modular: look({ colors: { skin: '#010101', eyes: '#020202', hair: '#030303', garments: {} } }) };

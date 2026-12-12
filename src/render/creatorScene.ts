@@ -80,14 +80,14 @@ export class CreatorScene {
     // three-point lighting
     s.add(new THREE.HemisphereLight('#fff6ea', '#b49a7c', 1.15));
     const key = new THREE.DirectionalLight('#fff1dc', 2.4);
-    key.position.set(2.5, 4, 4);
+    key.position.set(2.5, 3.2, 4);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     const sc = key.shadow.camera; sc.left = -1.5; sc.right = 1.5; sc.top = 2.4; sc.bottom = -0.4; sc.near = 0.5; sc.far = 12;
     key.shadow.bias = -0.0006;
     s.add(key);
     const fill = new THREE.DirectionalLight('#dfe8ff', 0.7);
-    fill.position.set(-3.5, 2, 2.5);
+    fill.position.set(-3, 0.5, 3);
     s.add(fill);
     const rim = new THREE.DirectionalLight('#ffe2c0', 1.4);
     rim.position.set(-1, 3, -4);
@@ -130,6 +130,7 @@ export class CreatorScene {
   hide(): void {
     this.view?.dispose();
     this.view = null;
+    this.headY = null;
     this.appearanceKey = this.outfitKey = '';
     this.anim = 'idle';
   }
@@ -168,19 +169,22 @@ export class CreatorScene {
    */
   private anchorFace(v: PersonView): void {
     if (!(v instanceof ModularCharacterView) || v.busy || this.viewName !== 'face') return;
-    const key = `${v.character.serialize().bodyId}|${v.lifeStage}`;
+    const key = `${v.character.bodyId}|${v.lifeStage}`;
     if (this.headY?.key !== key) {
       const head = v.bone('Head');
       if (!head) return;
       v.root.updateWorldMatrix(true, true);
       this.headY = { key, y: head.getWorldPosition(new THREE.Vector3()).y - v.root.position.y };
     }
-    // the Universal Base Characters' Head joint sits at the skull base; the face's centre is ~8 cm above it at adult size (the figure's
-    // own scale, stage included, is already in the joint's height and in the root scale)
-    const ty = this.headY.y + v.root.position.y + 0.08 * v.root.scale.y * v.character.headScale;
-    if (Math.abs(ty - this.cam.ty) < 1e-4) return;
+    // Scale the crop with the head itself. Young children's heads are a much
+    // larger share of their height, and a seated baby is shorter still.
+    const headSize = v.root.scale.y * v.character.headScale;
+    const ty = this.headY.y + v.root.position.y + 0.105 * headSize;
+    const th = 0.62 * headSize;
+    if (Math.abs(ty - this.cam.ty) < 1e-4 && Math.abs(th - this.cam.th) < 1e-4) return;
     this.cam.ty = ty;
-    if (this.cam.t >= 1) this.cam.y = ty;
+    this.cam.th = th;
+    if (this.cam.t >= 1) { this.cam.y = ty; this.cam.h = th; }
   }
 
   rotate(d: number): void {
@@ -198,10 +202,11 @@ export class CreatorScene {
     const v = this.view;
     if (!v) return;
     v.update(dt);
-    this.anchorFace(v);
+
     this.yaw += (this.targetYaw - this.yaw) * Math.min(1, dt * 8);
     v.root.rotation.y = this.yaw;
     v.root.position.set(0, 0.06 - v.floorDrop, 0);
+    this.anchorFace(v);
     if (this.cam.t < 1) {
       const t0 = this.cam.t;
       this.cam.t = Math.min(1, t0 + dt / 0.5);
@@ -222,7 +227,7 @@ export class CreatorScene {
     const fitW = (span * 0.62) / (vw / W) / cam.aspect;
     const fullH = Math.max(fitH, fitW);
     const dist = fullH / (2 * Math.tan(fovRad / 2));
-    cam.position.set(0, this.cam.y + 0.12, dist);
+    cam.position.set(0, this.cam.y + Math.min(0.12, span * 0.06), dist);
     cam.lookAt(0, this.cam.y, 0);
     const cx = (i.left + (W - i.right)) / 2, cy = (i.top + (H - i.bottom)) / 2;
     cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);

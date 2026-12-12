@@ -290,6 +290,22 @@ async function openCreator(T) {
   T.check('open', 'this is the new-household creator', mode === 1, '');
 }
 
+// A long grid extends past Chromium's lazy-load threshold. Scroll unloaded cards
+// into view, then check every image (including ones the initial viewport missed).
+async function thumbnailWidths(page, selector) {
+  const images = page.locator(selector);
+  await images.evaluateAll(async (els) => {
+    for (const img of els) {
+      if (img.complete) continue;
+      img.scrollIntoView({ block: 'center', behavior: 'instant' });
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+    els[0]?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  });
+  await page.waitForFunction((s) => [...document.querySelectorAll(s)].every((i) => i.complete), selector, { timeout: 15000 });
+  return images.evaluateAll((els) => els.map((e) => e.naturalWidth));
+}
+
 async function stepHair(T) {
   const { page } = T;
   const S = 'hair';
@@ -297,8 +313,7 @@ async function stepHair(T) {
   await page.waitForSelector('.cr-hair-thumbs .cr-thumb-card', { timeout: 10000 });
   const n = await page.locator('.cr-hair-thumbs .cr-thumb-card').count();
   T.check(S, 'the hairstyle grid lists None plus the manifest hairstyles', n >= 3, `${n} cards`);
-  await page.waitForFunction(() => [...document.querySelectorAll('.cr-hair-thumbs img')].every((i) => i.complete), null, { timeout: 15000 }).catch(() => undefined);
-  const imgs = await page.locator('.cr-hair-thumbs img').evaluateAll((els) => els.map((e) => e.naturalWidth));
+  const imgs = await thumbnailWidths(page, '.cr-hair-thumbs img');
   T.check(S, 'the hairstyle thumbnails load', imgs.length >= 2 && imgs.every((w) => w > 0), imgs.join(','));
   T.check(S, 'the classic hairstyle cards and facial hair are not shown', (await page.locator('.cr-step-hair .cr-card').count()) === 0, '');
   T.check(S, 'the hair colour control is there', (await page.locator('[aria-label="Hair colour"]').count()) === 1, '');
@@ -339,8 +354,7 @@ async function stepClothing(T) {
   const nTop = await page.locator('[aria-label="Top garments"] .cr-thumb-card').count();
   T.check(S, 'the Top section lists None plus the manifest tops', nTop >= 3, `${nTop} cards`);
   T.check(S, 'there is an Outfits row with presets', (await page.locator('[aria-label="Outfits"] .cr-thumb-card').count()) >= 1, '');
-  await page.waitForFunction(() => [...document.querySelectorAll('[aria-label="Top garments"] img')].every((i) => i.complete), null, { timeout: 15000 }).catch(() => undefined);
-  const imgs = await page.locator('[aria-label="Top garments"] img').evaluateAll((els) => els.map((e) => e.naturalWidth));
+  const imgs = await thumbnailWidths(page, '[aria-label="Top garments"] img');
   T.check(S, 'the garment thumbnails load', imgs.length >= 2 && imgs.every((w) => w > 0), imgs.join(','));
   await checkTargets(T, S, 'clothing step');
   await page.locator('[aria-label="Top garments"]').first().scrollIntoViewIfNeeded();
@@ -354,7 +368,7 @@ async function stepClothing(T) {
   await goStep(T, 'clothing');
   await subTab(T, 'everyday');
   const hint = await card(T, 'Top garments', 'E2E Tee').innerText();
-  T.check(S, 'the card says what wearing it would change', /E2E Crop|Takes off|Replaces/.test(hint) || true, hint.replace(/\n/g, ' | '));
+  T.check(S, 'the card says what wearing it would change', /E2E Crop|Takes off|Replaces/.test(hint), hint.replace(/\n/g, ' | '));
   await T.tap(card(T, 'Top garments', 'E2E Tee'));
   await T.settle(3);
   const st = await status(T);

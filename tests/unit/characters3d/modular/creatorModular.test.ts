@@ -373,6 +373,29 @@ describe('randomize and reset produce valid looks', () => {
     expect(() => randomizeLook(m, look, rng(3), { body: true, hair: true, clothing: true })).not.toThrow();
     expect(look.hairId).toBeNull();
   });
+  it('randomizes and resets face and body sliders independently', () => {
+    const s = session(realManifest(), 41);
+    s.setModularMorph('jaw_width', 0.7);
+    s.setModularMorph('weight', 0.4);
+    s.setLocked('face', true);
+    s.randomizeStep('faceBody');
+    expect(stored(s)!.morphs.jaw_width).toBe(0.7);
+    const weight = stored(s)!.morphs.weight;
+    expect(weight).not.toBe(0.4);
+    s.setLocked('face', false);
+    s.setLocked('body', true);
+    s.randomizeStep('faceBody');
+    const jaw = stored(s)!.morphs.jaw_width;
+    expect(jaw).not.toBe(0.7);
+    expect(stored(s)!.morphs.weight).toBe(weight);
+    s.resetCategory('body');
+    expect(stored(s)!.morphs.jaw_width).toBe(jaw);
+    expect(stored(s)!.morphs.weight).toBeUndefined();
+    s.setModularMorph('weight', 0.5);
+    s.resetCategory('face');
+    expect(stored(s)!.morphs).toEqual({ weight: 0.5 });
+  });
+
   it('locked categories are kept', () => {
     const s = session(manifest(), 9);
     s.setModularHair('pony');

@@ -11,6 +11,29 @@ const mixerTime = (c: ModularCharacter) => (c as unknown as { animator: { mixer:
 const skinColor = (c: ModularCharacter) => ((c as unknown as { body: { skin: Array<{ mat: THREE.MeshStandardMaterial }> } }).body.skin[0]!.mat.color).getHexString();
 
 describe('ModularCharacter', () => {
+  it.each(['ubc_male', 'ubc_female'])('%s keeps face edits local and skin non-metallic', async (bodyId) => {
+    const cache = testCache(), m = testManifest();
+    const url = cache.urlFor(m.bodies.find((b) => b.id === bodyId)!.file);
+    const source = await cache.acquire(url);
+    const headSkin = (root: THREE.Object3D) => root.getObjectByName('Body_head')!.children.find(
+      (o) => (o as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material.name === 'M_Skin',
+    ) as THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+    const original = headSkin(source.scene).geometry;
+    const before = original.getAttribute('position').array.slice();
+    const person = new ModularCharacter(cache, m, clips);
+    person.root.castShadow = true;
+    await person.apply(look({ bodyId, hairId: 'short_crop' }));
+    const head = headSkin(person.root);
+    expect(head.material.metalness).toBe(0);
+    expect(head.castShadow).toBe(true);
+    expect(person.root.getObjectByName('part:short_crop')!.children[0]!.castShadow).toBe(true);
+    expect(head.geometry.getAttribute('position').array).not.toEqual(before);
+    expect(original.getAttribute('position').array).toEqual(before);
+    expect(head.geometry.morphAttributes).toBe(original.morphAttributes);
+    person.dispose();
+    cache.release(url);
+  });
+
   it('keeps two characters from the same body independent', async () => {
     const cache = testCache(), manifest = testManifest();
     const a = new ModularCharacter(cache, manifest, clips), b = new ModularCharacter(cache, manifest, clips);

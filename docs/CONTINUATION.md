@@ -212,8 +212,11 @@ No save data changes.
     materials, ref-counted shared GLBs (`cache.ts`), a rig check on inverse bind matrices, per-vertex cover masks.
   - `ModularCharacterView.ts`: the `PersonView` adapter. `src/characters/personView.ts` is the factory the people
     view, creator scene and portraits use.
-  - `Appearance.modular` is optional. People without it get a look derived from their frame, skin, hair and eye
-    colours and their life stage (`deriveModularLook(appearance, manifest, content, stage)`); it is never written back implicitly.
+  - `Appearance.modular` is optional. For people without it, `deriveModularLook` uses their frame, colours,
+    build, supported facial features and the closest fitted hairstyle and beard allowed at their life stage.
+    It never writes back implicitly. Stored modular looks take precedence.
+  - The two UBC heads use bind-space landmarks in `src/characters/modular/face.ts`. Check these when replacing
+    a base mesh. See [the same looks before and after](../dev/shots/creator-modular/faces-before-after.jpg).
     `wantsModular` is true for every stage while the style is on (the classic bodies are only the fallback when the modular
     assets fail to load).
 - **Assets.** `public/assets/characters/modular/` (manifest, bodies, garments, hair). Sources are in
@@ -349,8 +352,7 @@ No save data changes.
     HairDeck hairstyle has a `hat` shape key and the six crown hats have `flattensHair` (`hairHat.test.ts`,
     `dev/shots/hair-new/hats-*.png`).
   - The ponytail thumbnail is a front view, so the tail barely shows.
-  - Very light skin looks golden (skin gain).
-  - Under this style people's classic clothes, hair and accessories are not drawn.
+  - This style uses its own clothing and accessory catalog. Classic clothes and accessories do not carry over.
   - Stage proportions are bone scaling by eye (see Life stages) plus the `young` morph (2026-11-13: a child's soft body and
     face as one shape key on both bodies and on every garment, accessory and hairstyle), a child's skin texture
     (`BodyPresetDef.youngSkin`) and a narrower standing pose (`StageLook.stance`); see `tools/characters/README.md` step 1

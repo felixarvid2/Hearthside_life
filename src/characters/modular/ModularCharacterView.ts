@@ -37,7 +37,7 @@ export class ModularCharacterView {
   get root(): THREE.Group { return this.character.root; }
   get issues(): string[] { return this.character.issues; }
   /** True while a look is still being loaded and applied (portraits wait for it). */
-  get busy(): boolean { return this.pendingApplies > 0; }
+  get busy(): boolean { return this.pendingApplies > 0 || this.character.loadingSkin; }
 
   private apply(): void {
     const look = lookFor(this.appearance, this.runtime.manifest, undefined, this.stage);

@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { Appearance, LifeStage } from '../../../../src/core/types';
+import { ModularAssetCache } from '../../../../src/characters/modular/cache';
 import { ModularCharacterView } from '../../../../src/characters/modular/ModularCharacterView';
 import { wantsModular } from '../../../../src/characters/personView';
 import type { CharacterAssets } from '../../../../src/characters/assets';
@@ -27,6 +28,27 @@ describe('modular view for every life stage', () => {
     for (const s of ['baby', 'toddler', 'child', 'teen', 'youngAdult', 'adult', 'elder'] as const) {
       expect(wantsModular(on, s)).toBe(true);
       expect(wantsModular(off, s)).toBe(false);
+    }
+  });
+
+  it('waits for the child skin before capturing a portrait and recovers if it fails', async () => {
+    for (const failed of [false, true]) {
+      let finish!: () => void;
+      const texture = new Promise<THREE.Texture>((resolve, reject) => {
+        finish = () => failed ? reject(new Error('Missing texture')) : resolve(new THREE.Texture());
+      });
+      const cache = new ModularAssetCache({
+        root: 'public/assets/characters/modular/', load: parseGlb, loadTexture: () => texture,
+        loadMask: async () => { throw new Error('No mask fixture'); },
+      });
+      const v = new ModularCharacterView({ manifest, cache }, await clips(), app, {} as never, 'child');
+      await v.character.ready;
+      await Promise.resolve();
+      expect(v.busy).toBe(true);
+      finish();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(v.busy).toBe(false);
+      v.dispose();
     }
   });
 
