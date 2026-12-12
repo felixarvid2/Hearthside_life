@@ -1,3 +1,5 @@
+import { details, finishFor, notions } from './tailoring';
+import { trimFor } from './trims';
 import { fabricFor, type Weave } from './textiles';
 import { threads, weaveCode } from './weaves';
 import { prints } from './prints';
@@ -9,16 +11,23 @@ interface SurfaceOptions {
   ease?: number;
   layers?: { lining: THREE.Vector4; base: THREE.Vector4 };
   slot?: GarmentDef['slot'];
-  /** x: under a jacket, y: tucked into a skirt. */
-  fit?: THREE.Vector2;
+  /** Jacket coverage, waistband height, boot height and tuck flag. */
+  fit?: THREE.Vector4;
   shorts?: boolean;
+  tuckBoots?: boolean;
+  looseHem?: boolean;
+  coatHem?: { value: number };
+  aboveCoat?: boolean;
+  tailored?: boolean;
+  finish?: string;
+  drape?: string;
   weave?: Weave;
 }
 
 // Use the two UBC bind poses as a common cutting pattern in metres, before
 // skinning. The pattern follows the fabric through every pose.
 function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: string, print: string, options: SurfaceOptions): void {
-  const { ease = 0, layers, slot = '', fit, shorts = false, weave } = options;
+  const { ease = 0, layers, slot = '', fit, tuckBoots, coatHem, looseHem, aboveCoat, shorts = false, weave, tailored, finish = '', drape = '' } = options;
   const base = body.base ?? body.id;
   if (base !== 'ubc_male' && base !== 'ubc_female') return;
   const scale = base === 'ubc_male' ? 'vec3(1.0)' : 'vec3(1.12, 1.04, 1.0)';
@@ -27,30 +36,62 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
     previous.call(mat, shader, renderer);
     shader.uniforms.uYouth = youth;
     if (fit) shader.uniforms.uFit = { value: fit };
+    if (coatHem) shader.uniforms.uCoatHem = coatHem;
     if (layers) {
       shader.uniforms.uLining = { value: layers.lining };
       shader.uniforms.uBase = { value: layers.base };
     }
-    shader.vertexShader = 'uniform vec2 uFit; uniform float uYouth; varying vec3 vCut;\n' + shader.vertexShader
+    shader.vertexShader = (tailored ? 'attribute vec4 _seam; varying vec4 vSeam;\n' : '') + 'uniform float uCoatHem; uniform vec4 uFit; uniform float uYouth; varying vec3 vCut;\n' + shader.vertexShader
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         vCut = position * ${scale};`)
-      .replace('#include <morphnormal_vertex>', `#include <morphnormal_vertex>
+      .replace('#include <morphnormal_vertex>', tailored ? '#include <morphnormal_vertex>' : `#include <morphnormal_vertex>
         // The young morph moves the chest but leaves adult muscle highlights.
         // Round the shading across the torso, preserving seams and the neck.
         float panel = smoothstep(0.94, 1.12, vCut.y) * (1.0-smoothstep(1.40, 1.53, vCut.y))
           * (1.0-smoothstep(0.14, 0.235, abs(vCut.x)));
         vec3 roundN = normalize(vec3(vCut.x * 0.68, max(0.0,vCut.y-1.34), vCut.z + 0.052));
         objectNormal = normalize(mix(objectNormal, roundN, panel * (uYouth * 0.94 + ${ease > 0 ? '0.32 * (1.0 - uYouth)' : '0.0'})));`)
-      .replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
+      .replace('#include <morphtarget_vertex>', tailored ? `#include <morphtarget_vertex>
+        vCut = transformed * ${scale};
+        vSeam = _seam;
+        ${aboveCoat ? `
+        transformed.xz += (transformed.xz+vec2(0.,0.025))*0.16*min(1.0,uFit.x);` : ''}
+        ${tuckBoots ? `
+        // Narrow legs go into the boot. Wide hems fall outside it. Bend
+        // towards each ankle's centre, keeping the inseams separate.
+        if (uFit.z>0.124 && abs(_seam.x-2.0)<0.1 && position.y<0.58) {
+          vec2 axis = vec2(sign(position.x)*${base === 'ubc_male' ? '0.125' : '0.117'},-0.085);
+          float enter = 1.0-smoothstep(uFit.z-0.009,uFit.z+0.104,position.y);
+          transformed.xz = mix(transformed.xz,axis,enter*0.46);
+        }` : ''}
+        ${slot === 'bottom' || slot === 'full' ? `
+        // The skirt gathers under the shell. Let it flare back out once
+        // clear of the actual hem of the outer garment.
+        float under = smoothstep(uCoatHem-0.155,uCoatHem+0.035,position.y);
+        float skirt = step(2.5,_seam.x);
+        float takeIn = 0.112 + skirt*(0.059+0.138*(1.0-smoothstep(0.56,0.98,position.y)));
+        if (_seam.x>1.5 && _seam.x<3.5) {
+          transformed.xz -= (transformed.xz+vec2(0.,0.02))*takeIn*under;
+        } else if (_seam.x<1.5) {
+          transformed -= objectNormal * 0.008 * min(uFit.x,1.0);
+        }` : ''}
+        ${slot === 'top' ? `
+        // Take in tops above a high waist. Otherwise add room across
+        // the waistband and follow its curve as the hem settles over it.
+        float below = 1.0-smoothstep(uFit.y-0.01,uFit.y+0.086,position.y);
+        float tuck = ${looseHem ? '0.0' : 'below * max(uFit.w,min(1.0,uFit.x))'};
+        vec2 radial = transformed.xz + vec2(0.0,0.02);
+        transformed.xz += radial * (${looseHem ? '0.033' : '0.105'} * below - 0.30 * tuck);
+        transformed -= objectNormal * 0.007 * min(uFit.x,1.0);` : ''}` : `#include <morphtarget_vertex>
         vCut = transformed * ${scale};
         transformed += objectNormal * ${ease.toFixed(3)} * (0.32 + 0.68*uYouth) * (0.55 + 0.45*panel) * smoothstep(0.99,1.12,vCut.y);
         ${slot === 'top' ? `
         // Allow for a jacket over the top, and tuck into high waists.
         float hem = 1.0 - smoothstep(1.085,1.23,vCut.y);
         vec2 radial = transformed.xz + vec2(0.0,0.04);
-        transformed.xz += radial * mix(0.065,-0.045,uFit.y) * hem;
-        transformed.xz -= radial * 0.068*uFit.x * (1.0-smoothstep(0.18,0.29,abs(vCut.x)));
-        transformed -= objectNormal * 0.006*uFit.x;` : ''}
+        transformed.xz += radial * mix(0.065,-0.045,uFit.w) * hem;
+        transformed.xz -= radial * 0.068*min(uFit.x,1.0) * (1.0-smoothstep(0.18,0.29,abs(vCut.x)));
+        transformed -= objectNormal * 0.006*min(uFit.x,1.0);` : ''}
         ${slot === 'outer' ? `
         transformed.xz += (transformed.xz + vec2(0.0,0.04)) * 0.075
           * (1.0-smoothstep(0.15,0.245,abs(vCut.x))) * smoothstep(0.86,1.075,vCut.y);` : ''}
@@ -59,13 +100,16 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
         float hem = 1.0 - smoothstep(0.73,0.80,vCut.y);
         transformed.y = mix(transformed.y, 0.717 / ${scale}.y, hem * 0.84);
         transformed.xz += (transformed.xz - vec2(sign(vCut.x)*0.12,-0.05)) * hem * 0.11;` : ''}`);
-    shader.fragmentShader = `uniform float uYouth; uniform vec4 uLining; uniform vec4 uBase;
+    if (drape) shader.vertexShader = shader.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n' + drape);
+    shader.fragmentShader = `uniform vec4 uFit; uniform float uYouth; uniform vec4 uLining; uniform vec4 uBase;
       varying vec3 vCut;
+      ${tailored ? 'varying vec4 vSeam;' : ''}
       ${weave ? threads : ''}
       float inside(float d) {
         float aa = max(0.0001, fwidth(d)*0.55);
         return 1.0-smoothstep(-aa,aa,d);
       }
+      ${finish ? notions : ''}
     ` + shader.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 cloth = diffuseColor.rgb;
@@ -74,11 +118,16 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
         float yCut = vCut.y;
         vec3 ink = cloth*0.36;
         vec3 gold = vec3(0.97,0.47,0.084);
-        ${print}
+        ${tailored && (slot === 'top' || slot === 'full') ? `
+          // Only the centre front can show through an open jacket here.
+          if (uFit.x > 1.5 && vSeam.x < 1.5 && yCut > 1.20 && xCut > 0.143) discard;` : ''}
+        { ${print} }
+        { ${details(finish)} }
+        ${tailored ? trimFor(style) : ''}
         ${weave ? weaveCode(weave) : ''}
         diffuseColor.rgb = cloth;`);
   };
-  mat.customProgramCacheKey = () => 'ubc-fabric-' + base + style + ease + slot + shorts + (weave ?? '');
+  mat.customProgramCacheKey = () => 'ubc-fabric-' + base + style + '-' + finish + ease + slot + aboveCoat + looseHem + tuckBoots + shorts + tailored + drape + (weave ?? '');
 }
 
 // Some bibs are separate islands of cloth. Continue the straps across
@@ -153,16 +202,28 @@ export function lineShirt(mat: THREE.Material, body: BodyPresetDef, youth: Youth
     }`, { layers: { lining, base } });
 }
 
-export function tailor(mat: THREE.Material, g: GarmentDef, body: BodyPresetDef, youth: Youth, fit: THREE.Vector2): void {
+export function tailor(mat: THREE.Material, g: GarmentDef, body: BodyPresetDef, youth: Youth, fit: THREE.Vector4, tailored = false, drape = '', coatHem = { value: 2 }): void {
   const fabric = fabricFor(g.id);
   const primary = g.colorRegions.find((r) => r.id === 'main') ?? g.colorRegions[0];
-  if (primary && !primary.materials.includes(mat.name)) return;
+  const aboveCoat = tailored && (g.slot === 'bag' || g.id === 'scarf');
+  if (primary && !primary.materials.includes(mat.name)) {
+    if (aboveCoat) surface(mat, body, youth, 'straps', '', { tailored, aboveCoat, slot: g.slot, fit });
+    return;
+  }
   if ('roughness' in mat) mat.roughness = fabric.roughness;
   if ('metalness' in mat) mat.metalness = 'metalness' in fabric ? fabric.metalness : 0;
-  if (!['top', 'outer', 'bottom', 'full'].includes(g.slot)) return;
+  if (!tailored && !['top', 'outer', 'bottom', 'full'].includes(g.slot)) return;
   const style = Object.hasOwn(prints, g.id) ? g.id : designs[g.id] ?? 'plain';
   const ease = g.slot === 'outer' ? 0.024 : g.slot === 'bottom' ? 0.004 : 0.012;
-  surface(mat, body, youth, style, patterns[style]!, { ease, slot: g.slot, fit, weave: fabric.weave, shorts: g.id === 'shorts_mid' });
+  const finish = tailored ? finishFor(g.id) : '';
+  const replaced = (style === 'zip' && g.slot === 'outer') || ['ringer', 'bib', 'denim', 'tape', 'trail_cargos'].includes(style);
+  const print = tailored && replaced ? '' : patterns[style]!;
+  surface(mat, body, youth, style, print, {
+    aboveCoat, coatHem, looseHem: g.id === 'tunic' || g.id === 'peplum_top',
+    tuckBoots: (g.slot === 'bottom' || g.slot === 'full') &&
+      !['trousers_wide', 'jeans_flared', 'culottes', 'jumpsuit'].includes(g.id),
+    tailored, finish, drape, ease, slot: g.slot, fit, weave: fabric.weave, shorts: g.id === 'shorts_mid',
+  });
 }
 
 // Named designs share programs across colourways and garments on each frame.
@@ -227,9 +288,9 @@ const patterns: Record<string, string> = {
     }
     cloth = mix(cloth,ink,inside(yCut-1.084)+inside(0.65-xCut));`,
   teddy: `
-    if (yCut > 1.32) discard;
+
     if (vCut.z > 0.0 && xCut < 0.17) {
-      vec2 p = vec2(xCut,yCut-1.205);
+      vec2 p = vec2(xCut,yCut-1.295);
       float head = min(length(p*vec2(0.92,1.04))-0.086,length(p-vec2(0.073,0.061))-0.035);
       cloth = mix(cloth, ink, inside(head-0.008));
       cloth = mix(cloth, gold, inside(head));

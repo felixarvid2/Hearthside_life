@@ -14,6 +14,7 @@ import { CHILD_MOTION_BONES, CRADLE_PAIRS, CURL_BONES, RECLINE_LEAN, STANCE_BONE
 import type { BindBone } from '../stagePose';
 import type { ModularAssetCache } from './cache';
 import { underwearStyle } from './underwear';
+import { drapeCorrection } from './drape';
 import { tailor, lineShirt, setLining } from './fabric';
 import { shadeLocks, softenFace } from './face';
 import { outfitFor, resolveLook } from './look';
@@ -31,7 +32,9 @@ interface BodyInstance {
   youth: { value: number };
   lining: THREE.Vector4;
   baseLayer: THREE.Vector4;
-  garmentFit: THREE.Vector2;
+  garmentFit: THREE.Vector4;
+  coatHem: { value: number };
+  armRoom: number;
   def: BodyPresetDef;
   rig: RigProfile;
   url: string;
@@ -188,14 +191,14 @@ function ownGeometry(src: THREE.BufferGeometry): { geometry: THREE.BufferGeometr
   return { geometry: g, hidden };
 }
 
-/** Skin material patch: triangles whose three vertices are covered (interpolated aHidden > 0.999) are discarded. */
+/** Skin material patch: clip at the interpolated edge between covered and exposed vertices. */
 function patchSkin(mat: THREE.Material): void {
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', 'attribute float aHidden;\nvarying float vHidden;\nvoid main() {')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHidden = aHidden;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'varying float vHidden;\nvoid main() {\n  if (vHidden > 0.999) discard;')
+      .replace('void main() {', 'varying float vHidden;\nvoid main() {\n  if (vHidden > 0.56) discard;')
       // ACES compresses low values to near-black. Keep detail in shaded skin
       // without changing its hue, bright highlights or untonemapped portraits.
       .replace('#include <tonemapping_fragment>', `
@@ -267,6 +270,8 @@ export class ModularCharacter {
   private stoopWeight = 0;
   private stanceWeight = 0;
   private idleWeight = 0;
+  private strideWeight = 0;
+  private lapWeight = 0;
   /** A child's own movement (stagePose.applyChildMotion): cross-fading weights, a running clock and a per-person offset. */
   private motionW = { idle: 0, walk: 0, sit: 0 };
   private motionTime = 0;
@@ -441,7 +446,17 @@ export class ModularCharacter {
     if (this.idleWeight < 0.001) this.idleWeight = 0;
     if (this.idleWeight) save(['Head']);
     const stance = look.stance ?? (0.075 * this.idleWeight);
-    if (stance && !this.cradleOn) save(STANCE_BONES);
+    const moving = /walk|jog|run/i.test(animator.playing ?? '');
+    const carry = this.cradleOn || needCradle;
+    this.strideWeight = THREE.MathUtils.damp(this.strideWeight, moving && !carry ? 1 : 0, 15, dt);
+    if (this.strideWeight < 0.001) this.strideWeight = 0;
+    if ((stance || this.strideWeight) && !carry) save(STANCE_BONES);
+    // Keep resting hands just above the clothed lap. Release the arms
+    // for child poses, interactions, carrying and reclining.
+    const restingHands = animator.playing === 'sitIdle' && !look.motion && this.stage !== 'baby' && !carry && !this.reclineOn;
+    this.lapWeight = THREE.MathUtils.damp(this.lapWeight, restingHands ? 1 : 0, 15, dt);
+    if (this.lapWeight < 0.001) this.lapWeight = 0;
+    if (this.lapWeight && !carry) save(['lowerarm_l', 'lowerarm_r']);
     const motion = this.childMotion ? look.motion : undefined;
     if (motion && !this.cradleOn) save(CHILD_MOTION_BONES);
     const ease = (v: number, target: number, rate: number) => v + Math.sign(target - v) * Math.min(Math.abs(target - v), dt * rate);
@@ -453,9 +468,18 @@ export class ModularCharacter {
     this.curlWeight = ease(this.curlWeight, babyLying ? 1 : 0, 2);
     if (this.curlWeight > 0) applyCurl(bones, this.curlWeight);
     // the narrow stance is for standing still; a walk already sets the feet under the hips, so it only gets a little
-    const moving = /walk|jog|run/i.test(animator.playing ?? '');
-    this.stanceWeight = ease(this.stanceWeight, stance && !this.cradleOn && posture === 'standing' ? (moving ? 0.35 : 1) : 0, 3);
-    if (stance && !this.cradleOn && this.stanceWeight > 0) applyStance(bones, stance * this.stanceWeight);
+    this.stanceWeight = ease(this.stanceWeight, stance && !carry && posture === 'standing' ? (moving ? 0.35 : 1) : 0, 3);
+    if ((stance || this.strideWeight) && !carry) {
+      const room = body.armRoom * (this.stanceWeight * this.idleWeight + this.strideWeight * 0.85);
+      applyStance(bones, stance * this.stanceWeight, room);
+    }
+    if (this.lapWeight && !carry) {
+      const lift = body.def.frame === 'b' ? 0.125 : 0.053;
+      for (const name of ['lowerarm_l', 'lowerarm_r']) {
+        const elbow = bones.get(name);
+        if (elbow) rotateInModel(elbow, PITCH_AXIS, -lift * this.lapWeight);
+      }
+    }
     {
       // knees over the edge (every stage; the child motion below may put the legs out on the seat instead)
       let need = 0;
@@ -630,8 +654,21 @@ export class ModularCharacter {
   private refreshAppearance(): void {
     const body = this.body;
     if (!body) return;
-    const bottom = this.garments.get('bottom')?.def as GarmentDef | undefined;
-    body.garmentFit.set(this.garments.has('outer') ? 1 : 0, bottom?.tags?.includes('skirt') ? 1 : 0);
+    const bottom = this.garments.get('bottom');
+    const coat = this.garments.get('outer');
+    const outer = coat?.def as GarmentDef | undefined;
+    const sleeves = outer && !outer.tags?.includes('vest') && outer.id !== 'kimono_jacket';
+    // The highest point of the cut is the waistband in bind space. Read
+    // the cached GLB bounds once per outfit change, never during animation.
+    const waist = bottom?.meshes[0]?.geometry.boundingBox?.max.y ?? 0;
+    const skirt = (bottom?.def as GarmentDef | undefined)?.tags?.includes('skirt');
+    const tucked = skirt || waist > 1.12 || this.garments.has('waist');
+    body.coatHem.value = coat?.meshes[0]?.geometry.boundingBox?.min.y ?? 2;
+    const shaft = this.garments.get('shoes')?.meshes[0]?.geometry.boundingBox?.max.y ?? 0;
+    body.garmentFit.set(outer ? (sleeves ? 2 : 1) : 0, waist, shaft, tucked ? 1 : 0);
+    const dress = (this.garments.get('full')?.def as GarmentDef | undefined)?.tags?.includes('dress');
+    const thick = skirt || dress;
+    body.armRoom = (outer ? 0.092 : thick ? 0.074 : 0) + Math.max(0, this.look.morphs.weight ?? 0) * 0.053;
     const layer = this.look.underwear;
     const style = layer && underwearStyle(layer.id, this.stage);
     if (style && layer) {
@@ -641,7 +678,8 @@ export class ModularCharacter {
     const suit = this.garments.get('full');
     const fabric = suit && (suit.def as GarmentDef).colorRegions[0];
     const tint = suit && fabric && (this.look.colors.garments[suit.id]?.[fabric.id] ?? fabric.default);
-    setLining(body.lining, suit?.id, tint ? hexColor(tint) : undefined);
+    const legacy = !suit?.meshes[0]?.geometry.hasAttribute('_seam');
+    setLining(body.lining, legacy ? suit?.id : undefined, tint ? hexColor(tint) : undefined);
     const hidden = new Set<BodyRegion>();
     for (const p of this.garments.values()) for (const r of (p.def as GarmentDef).hides) hidden.add(r);
     for (const r of BODY_REGIONS) { const n = body.regions.get(r); if (n) n.visible = !hidden.has(r); }
@@ -833,7 +871,7 @@ export class ModularCharacter {
     const pelvis = bones.get('pelvis');
     this.body = {
       def, rig: this.manifest.rigs.find((r) => r.id === def.rig) as RigProfile, url, scene, bones, inverses, regions, meshes, skeletons,
-      materials: [...cloned.values()], skin, eyes, brows, masked, youth, lining, baseLayer, garmentFit: new THREE.Vector2(),
+      materials: [...cloned.values()], skin, eyes, brows, masked, youth, lining, baseLayer, garmentFit: new THREE.Vector4(), coatHem: { value: 2 }, armRoom: 0,
       youngSkin: { pending: new Set(), adult: new Map(skin.map((x) => [x.mat, (x.mat as THREE.MeshStandardMaterial).map ?? null])), maps: new Map() }, crownAboveHead: Math.max(0.1, def.height - headY),
       stageRig: new StageRig(bones, def.height), cradleBind, calfBind, pelvisLength: pelvis ? pelvis.position.length() : 0,
     };
@@ -869,9 +907,9 @@ export class ModularCharacter {
     const materials: THREE.Material[] = [];
     const meshes: THREE.Mesh[] = [];
     const skeletons: THREE.Skeleton[] = [];
-    const ownMat = (m: THREE.Material) => {
+    const ownMat = (m: THREE.Material, tailored = false, drape = '') => {
       const c = m.clone();
-      if ('slot' in def) tailor(c, def, body.def, body.youth, body.garmentFit);
+      if ('slot' in def) tailor(c, def, body.def, body.youth, body.garmentFit, tailored, drape, body.coatHem);
       materials.push(c);
       return c;
     };
@@ -883,7 +921,7 @@ export class ModularCharacter {
       const head = body.bones.get('Head');
       if (!head) return fail('needs a Head joint');
       for (const src of sources) {
-        const mesh = new THREE.Mesh(src.geometry, Array.isArray(src.material) ? src.material.map(ownMat) : ownMat(src.material));
+        const mesh = new THREE.Mesh(src.geometry, Array.isArray(src.material) ? src.material.map((m) => ownMat(m)) : ownMat(src.material));
         mesh.name = src.name; mesh.frustumCulled = false; mesh.castShadow = cast;
         copyMorphNames(src, mesh);
         container.add(mesh); meshes.push(mesh);
@@ -906,7 +944,11 @@ export class ModularCharacter {
         bound.set(src.skeleton, sk);
         skeletons.push(sk);
       }
-      const mesh = new THREE.SkinnedMesh(src.geometry, Array.isArray(src.material) ? src.material.map(ownMat) : ownMat(src.material));
+      const tailored = src.geometry.hasAttribute('_seam');
+      const flowing = 'slot' in def && (def.slot === 'outer' || def.id === 'tunic' || def.tags?.includes('skirt') || def.tags?.includes('dress'));
+      const drape = tailored && flowing ? drapeCorrection(sk) : '';
+      const clone = (m: THREE.Material) => ownMat(m, tailored, drape);
+      const mesh = new THREE.SkinnedMesh(src.geometry, Array.isArray(src.material) ? src.material.map(clone) : clone(src.material));
       if (key === 'hair' && src.geometry.hasAttribute('color') && src.geometry.hasAttribute('uv') && !Array.isArray(mesh.material)) {
         shadeLocks(mesh.material);
       }

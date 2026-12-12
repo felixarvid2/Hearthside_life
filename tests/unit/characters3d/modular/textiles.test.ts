@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MeshStandardMaterial, Vector2 } from 'three';
+import { MeshStandardMaterial, Vector4 } from 'three';
 import { tailor } from '../../../../src/characters/modular/fabric';
 import { catalogue, fabricFor } from '../../../../src/characters/modular/textiles';
 import { realManifest } from './helpers';
@@ -16,7 +16,7 @@ describe('garment materials', () => {
     const finish = (region: string) => {
       const material = new MeshStandardMaterial();
       material.name = g.colorRegions.find((r) => r.id === region)!.materials[0]!;
-      tailor(material, g, m.bodies[0]!, { value: 0 }, new Vector2());
+      tailor(material, g, m.bodies[0]!, { value: 0 }, new Vector4());
       return material.roughness;
     };
     expect(finish('main')).toBe(fabricFor(g.id).roughness);

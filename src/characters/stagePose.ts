@@ -137,13 +137,13 @@ const Z_AXIS = new THREE.Vector3(0, 0, 1);
  * Draws a standing figure's legs in under the hips and its arms in to the sides by `amount` radians: the thighs turn about the
  * model's forward axis and the feet turn back by the same angle, so the soles stay flat; the upper arms take 0.4 of it (more, and the hands go into the hips).
  */
-export function applyStance(bones: Map<string, THREE.Bone>, amount: number): void {
-  if (!amount) return;
+export function applyStance(bones: Map<string, THREE.Bone>, amount: number, armRoom = 0): void {
+  if (!amount && !armRoom) return;
   for (const [side, sign] of [['l', -1], ['r', 1]] as const) {      // the left leg hangs at +x: a turn about +z swings it outward
     const thigh = bones.get(`thigh_${side}`), foot = bones.get(`foot_${side}`), arm = bones.get(`upperarm_${side}`);
     if (thigh) rotateInModel(thigh, Z_AXIS, sign * amount);
     if (foot) rotateInModel(foot, Z_AXIS, -sign * amount);
-    if (arm) rotateInModel(arm, Z_AXIS, sign * amount * 0.4);
+    if (arm) rotateInModel(arm, Z_AXIS, sign * (amount * 0.4 - armRoom));
   }
 }
 

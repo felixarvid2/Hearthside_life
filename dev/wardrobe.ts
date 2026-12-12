@@ -53,6 +53,39 @@ async function loadClips(): Promise<THREE.AnimationClip[]> {
   return gltfs.flatMap((g) => g.animations);
 }
 
+// Catalogue crops are based on the posed vertices. Hide the body only
+// in the single-part export, preserving the skeleton and material setup.
+function isolate(character: ModularCharacter, id: string, shoes: boolean): THREE.OrthographicCamera {
+  const part = character.root.getObjectByName('part:' + id);
+  if (!part) throw Error('Garment did not load: ' + id);
+  character.root.traverse(o => {
+    if (o instanceof THREE.Mesh) o.visible = o.parent === part;
+  });
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
+  camera.position.set(0, shoes ? 2 : 0.26, 5);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+  const bounds = new THREE.Box3();
+  const p = new THREE.Vector3();
+  for (const mesh of part.children) {
+    if (!(mesh instanceof THREE.Mesh)) continue;
+    const view = new THREE.Matrix4().multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld);
+    for (let i = 0; i < mesh.geometry.getAttribute('position').count; i++) {
+      bounds.expandByPoint(mesh.getVertexPosition(i, p).applyMatrix4(view));
+    }
+  }
+  if (bounds.isEmpty()) throw Error('Empty garment: ' + id);
+  const target = bounds.getCenter(p);
+  const size = bounds.getSize(new THREE.Vector3());
+  const half = Math.max(size.x, size.y) * 0.56;
+  camera.left = target.x - half;
+  camera.right = target.x + half;
+  camera.bottom = target.y - half;
+  camera.top = target.y + half;
+  camera.updateProjectionMatrix();
+  return camera;
+}
+
 async function main(): Promise<void> {
   const runtime: ModularRuntime = await loadModularRuntime('/assets/');
   const clips = await loadClips();
@@ -145,7 +178,11 @@ async function main(): Promise<void> {
       const garment = col.kind === 'garment' ? manifest.garments.find((g) => g.id === col.id) : undefined;
       await character.apply(look(body.id, col.kind === 'hair' ? col.id : null, garment ? { [garment.slot]: garment.id } : {}, col.kind === 'facial' ? col.id : null));
       character.root.updateMatrixWorld(true);
-      renderer.render(scene, camera);
+      if (thumbPart && garment && q.has('isolate')) {
+        character.update(0);
+        character.root.updateMatrixWorld(true);
+        renderer.render(scene, isolate(character, garment.id, garment.slot === 'shoes'));
+      } else renderer.render(scene, camera);
       const canvas = el('canvas');
       canvas.width = CELL_W; canvas.height = CELL_H;
       canvas.getContext('2d')!.drawImage(renderer.domElement, 0, 0);

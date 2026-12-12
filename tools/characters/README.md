@@ -94,7 +94,7 @@ Quaternius CC0. Asset licences are recorded per part in the manifest and in `pub
      posed body (a loose sleeve's underside otherwise takes the torso's weights).
    - `armhole` (`depth_extra`, `scye_max`): `opensew_adapter.widen_armhole` raises OpenSew's armhole limits for a
      muscular arm (the Quaternius male needs 78 cm; the add-on stopped at 50 and drafted a sleeve narrower than the arm).
-   - `finish: {"mode": "body"}` (used by the catalog): the shipped surface is the skin under the sewn garment,
+   - `finish: {"mode": "body"}` in the Blender catalogue starts from the skin under the sewn garment,
      raised by the garment's own height (mapped to `min`..`max`), with the body's weights; `close` rings fill seam
      gaps, `exclude_regions` are never covered, the boundary is tucked to the skin. `"mode": "shell"` (project the
      sewn mesh itself) and `conform` (push-out only) are kept for comparison.
@@ -119,9 +119,8 @@ Quaternius CC0. Asset licences are recorded per part in the manifest and in `pub
      (`HEARTHSIDE_SEWN_CACHE`).
 3. **Cover mask**: `node tools/characters/cover-masks.mjs <body.glb> <garment.glb> <out.cover.json> --body <id> --garment <id>`
    - Marks the body vertices the garment covers: a ray along the vertex normal hits the garment within 6 cm.
-   - The game hides only triangles whose three vertices are covered. A T-shirt that ends mid-belly hides the covered
-     part and leaves the rest visible, so nothing pokes through and no hole opens. Whole-region `hides` stay available
-     but are usually empty: even the chest is only ~90 % covered by a T-shirt (neck opening, armpits).
+   - The game interpolates between covered and exposed vertices. Fitted garments get a dedicated mask
+     in the final pattern step described below. Whole-region `hides` remain available.
 4. **Hair**: `blender/build_hair.py --params authoring/characters/hair/<id>/params.json --body <body-id> --repo .`
    - Scalp: the Head-dominated faces above the hairline. Front and back hairline heights are in head space, 0 = skull
      base, 1 = crown.
@@ -207,8 +206,51 @@ python3 tools/characters/catalog/build_all.py <garments|hair|facial|accessories>
 - `--manifest-only` updates the manifest entries without running Blender, from the GLBs already in `public/` and the `build_<body>.json` reports next to the params.
 - Logs go to `~/authoring-cache/logs`.
 
-Thumbnails (`thumbnails.mjs`): hats, eyewear and earrings and facial hair use a face shot; bottoms, shoes and
-one-pieces are framed full-body; gathered hair and bags are seen from behind (`yaw=`).
+### Fitting the shipped wardrobe
+
+The last modelling step for the 143 clothing and footwear designs and eight accessories is
+`patterns/build.mjs`. With the checked-in GLBs and character bodies, run this from
+the repository root to regenerate a few designs and their catalogue images.
+
+```sh
+node tools/characters/patterns/build.mjs tshirt_crew jeans_straight sneakers_low
+node tools/characters/thumbnails.mjs --part tshirt_crew,jeans_straight,sneakers_low
+npm test -- tests/unit/characters3d/modular
+```
+
+Omit the IDs to rebuild all cuts, or pass slot names such as `outer` and `full`.
+To regenerate just these 151 thumbnails, run `node tools/characters/thumbnails.mjs --wardrobe`.
+Use `HEARTHSIDE_CHROME` to point the exporter at a local Chromium executable.
+For a fresh build from the Blender catalogue, build the bodies and garment
+rigs first, add the ten designs with `tools/characters/tailor.mjs`, then run
+`patterns/build.mjs` before generating thumbnails. The pattern builder
+replaces each source mesh and mask while keeping the skeleton, inverse
+bind matrices, material names and item IDs. Each base frame supplies the
+geometry shared with its alternate build.
+
+- Adjust the shoulder, collar and torso guides in `patterns/shirt.mjs`.
+  Edit the leg widths, drape and lasts in `trousers.mjs`, `skirt.mjs`
+  and `shoes.mjs`. The guide curves use millimetres in the rig's bind pose.
+- `mesh.mjs` writes positions and normals for each shape key. It also writes
+  `_SEAM` in metres. Its components identify the panel, hem distance,
+  neckline or waistband distance, and facing or side seam. Pleats store
+  the fold profile in the last component. Footwear uses longitudinal and
+  lateral coordinates along the last.
+- `patterns/build.mjs` fits body masks to openings even when loose cloth
+  falls beyond the shell ray distance. Rebuilding these masks with
+  `cover-masks.mjs` would lose that coverage.
+- Edit the initial swatches in `patterns/dyes.mjs` and the panel details
+  in `src/characters/modular/tailoring.ts` and its imports. Prints and
+  weaves share the garment's main material. The shoe sole stays separate.
+- Compare idle, walk and sit in `/dev/wardrobe.html`. Check the outline
+  from each side, layered sleeves, the seat, a bent knee and both ankles.
+  Repeat with each build and weight slider at its limits.
+
+Clothing thumbnails show the isolated garment in a square crop measured
+from its posed vertices. Hair, hats, eyewear, earrings and facial hair use
+a face shot. Gathered hairstyles and bags are seen from behind.
+
+### Catalogue compatibility
 
 Restrictions in the manifest:
 
@@ -241,7 +283,7 @@ gets no golden tint.
 - **hoodie_pullover.** Both bodies, top, with the measured hood, about 3,800 / 4,300 triangles, cover mask.
 - **short_crop.** Both bodies, about 6,700 / 7,000 triangles, skinned to the head.
 - **bob_chin** (about 12,500 triangles) and **ponytail_mid** (about 14,400), both bodies.
-- **Thumbnails.** Every part, rendered by `thumbnails.mjs`; bottoms, shoes and one-pieces are framed full-body.
+- **Thumbnails.** Every part is rendered by `thumbnails.mjs`. Clothing and shoes are framed individually.
 - **Morphs (Stage D).** Shape keys from `blender/morphs.py`, see Steps 1.
 - **Restriction.** `hoodie_pullover` and `ponytail_mid` conflict (`manifest.restrictions.parts`).
 - **Catalog (Milestone 10).** 133 garments (41 tops incl. `hoodie_up`, 16 outer, 28 bottoms, 24 one-pieces, 24 shoes;

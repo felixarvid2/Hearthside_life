@@ -751,8 +751,9 @@
      "materials": [
       "M_TeeV"
      ],
-     "default": "#f2efe6",
+     "default": "#c56d51",
      "palette": [
+      "#c56d51",
       "#f2efe6",
       "#2f2f33",
       "#3f6fa8",
@@ -802,8 +803,9 @@
      "materials": [
       "M_JacketOpen"
      ],
-     "default": "#2f2f33",
+     "default": "#3d5374",
      "palette": [
+      "#3d5374",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -1081,8 +1083,9 @@
      "materials": [
       "M_Parka"
      ],
-     "default": "#7a5c3e",
+     "default": "#36654f",
      "palette": [
+      "#36654f",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -1136,8 +1139,9 @@
      "materials": [
       "M_SkirtAline"
      ],
-     "default": "#e04f5f",
+     "default": "#833b4a",
      "palette": [
+      "#833b4a",
       "#e04f5f",
       "#f29e4c",
       "#f1c453",
@@ -1189,8 +1193,9 @@
      "materials": [
       "M_TankScoop"
      ],
-     "default": "#f4d6d6",
+     "default": "#8a9e7b",
      "palette": [
+      "#8a9e7b",
       "#f4d6d6",
       "#d6e4f4",
       "#dff0d8",
@@ -1354,8 +1359,9 @@
      "materials": [
       "M_Backpack"
      ],
-     "default": "#2f2f33",
+     "default": "#2e646f",
      "palette": [
+      "#2e646f",
       "#2f2f33",
       "#c94f4f",
       "#3f6fa8",
@@ -1388,6 +1394,7 @@
    ],
    "thumbnail": "thumbs/backpack.webp",
    "followsMorphs": [
+    "weight",
     "young",
     "build2"
    ]
@@ -1537,6 +1544,7 @@
    ],
    "thumbnail": "thumbs/belt_leather.webp",
    "followsMorphs": [
+    "weight",
     "young",
     "build2"
    ]
@@ -1597,6 +1605,7 @@
    ],
    "thumbnail": "thumbs/belt_wide.webp",
    "followsMorphs": [
+    "weight",
     "young",
     "build2"
    ]
@@ -1668,8 +1677,9 @@
      "materials": [
       "M_BowTie"
      ],
-     "default": "#2f2f33",
+     "default": "#833b4a",
      "palette": [
+      "#833b4a",
       "#2f2f33",
       "#c94f4f",
       "#3f6fa8",
@@ -1686,6 +1696,7 @@
    ],
    "thumbnail": "thumbs/bow_tie.webp",
    "followsMorphs": [
+    "weight",
     "young",
     "build2"
    ]
@@ -1897,6 +1908,7 @@
    ],
    "thumbnail": "thumbs/crossbody_bag.webp",
    "followsMorphs": [
+    "weight",
     "young",
     "build2"
    ]
@@ -2149,6 +2161,7 @@
    ],
    "thumbnail": "thumbs/fanny_pack.webp",
    "followsMorphs": [
+    "weight",
     "young",
     "build2"
    ]
@@ -2605,8 +2618,9 @@
      "materials": [
       "M_Scarf"
      ],
-     "default": "#2f2f33",
+     "default": "#833b4a",
      "palette": [
+      "#833b4a",
       "#2f2f33",
       "#c94f4f",
       "#3f6fa8",
@@ -2623,9 +2637,9 @@
    ],
    "thumbnail": "thumbs/scarf.webp",
    "followsMorphs": [
+    "weight",
     "young",
-    "build2",
-    "face2"
+    "build2"
    ]
   },
   {
@@ -2876,8 +2890,9 @@
      "materials": [
       "M_Tie"
      ],
-     "default": "#2f2f33",
+     "default": "#3d5374",
      "palette": [
+      "#3d5374",
       "#2f2f33",
       "#c94f4f",
       "#3f6fa8",
@@ -2894,6 +2909,7 @@
    ],
    "thumbnail": "thumbs/tie.webp",
    "followsMorphs": [
+    "weight",
     "young",
     "build2"
    ]
@@ -3227,8 +3243,9 @@
      "materials": [
       "M_Blazer"
      ],
-     "default": "#2f2f33",
+     "default": "#3d5374",
      "palette": [
+      "#3d5374",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -3281,8 +3298,9 @@
      "materials": [
       "M_BlouseLong"
      ],
-     "default": "#b9b4aa",
+     "default": "#99b4c7",
      "palette": [
+      "#99b4c7",
       "#b9b4aa",
       "#7a7a7a",
       "#e8e2d6",
@@ -3335,8 +3353,9 @@
      "materials": [
       "M_BlouseSquare"
      ],
-     "default": "#f4d6d6",
+     "default": "#b04859",
      "palette": [
+      "#b04859",
       "#f4d6d6",
       "#d6e4f4",
       "#dff0d8",
@@ -3705,8 +3724,9 @@
      "materials": [
       "M_Cardigan"
      ],
-     "default": "#7a5c3e",
+     "default": "#36654f",
      "palette": [
+      "#36654f",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -3756,8 +3776,9 @@
      "materials": [
       "M_CardiganLong"
      ],
-     "default": "#b9b4aa",
+     "default": "#9c5342",
      "palette": [
+      "#9c5342",
       "#b9b4aa",
       "#7a7a7a",
       "#e8e2d6",
@@ -3930,8 +3951,9 @@
      "materials": [
       "M_Chinos"
      ],
-     "default": "#7a5c3e",
+     "default": "#50627c",
      "palette": [
+      "#50627c",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -4051,8 +4073,9 @@
      "materials": [
       "M_CocktailDress"
      ],
-     "default": "#2f2f33",
+     "default": "#765998",
      "palette": [
+      "#765998",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -4291,8 +4314,9 @@
      "materials": [
       "M_DenimJacket"
      ],
-     "default": "#3b5a85",
+     "default": "#99b4c7",
      "palette": [
+      "#99b4c7",
       "#3b5a85",
       "#2c3e5c",
       "#6d8fb5",
@@ -4345,8 +4369,9 @@
      "materials": [
       "M_DressLongSleeve"
      ],
-     "default": "#2f2f33",
+     "default": "#37425a",
      "palette": [
+      "#37425a",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -4400,8 +4425,9 @@
      "materials": [
       "M_DressMaxi"
      ],
-     "default": "#7a5c3e",
+     "default": "#487c80",
      "palette": [
+      "#487c80",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -4455,8 +4481,9 @@
      "materials": [
       "M_DressMini"
      ],
-     "default": "#e04f5f",
+     "default": "#c56d51",
      "palette": [
+      "#c56d51",
       "#e04f5f",
       "#f29e4c",
       "#f1c453",
@@ -4509,8 +4536,9 @@
      "materials": [
       "M_DressOffShoulder"
      ],
-     "default": "#e04f5f",
+     "default": "#87506a",
      "palette": [
+      "#87506a",
       "#e04f5f",
       "#f29e4c",
       "#f1c453",
@@ -4563,8 +4591,9 @@
      "materials": [
       "M_DressSheath"
      ],
-     "default": "#2f2f33",
+     "default": "#2e646f",
      "palette": [
+      "#2e646f",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -4617,8 +4646,9 @@
      "materials": [
       "M_DressShirt"
      ],
-     "default": "#b9b4aa",
+     "default": "#53668b",
      "palette": [
+      "#53668b",
       "#b9b4aa",
       "#7a7a7a",
       "#e8e2d6",
@@ -4779,8 +4809,9 @@
      "materials": [
       "M_DressWrap"
      ],
-     "default": "#f4d6d6",
+     "default": "#b04859",
      "palette": [
+      "#b04859",
       "#f4d6d6",
       "#d6e4f4",
       "#dff0d8",
@@ -5022,8 +5053,9 @@
      "materials": [
       "M_Gown"
      ],
-     "default": "#2f2f33",
+     "default": "#833b4a",
      "palette": [
+      "#833b4a",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -5130,8 +5162,9 @@
      "materials": [
       "M_Henley"
      ],
-     "default": "#7a5c3e",
+     "default": "#36654f",
      "palette": [
+      "#36654f",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -5252,8 +5285,9 @@
      "materials": [
       "M_HoodieCrop"
      ],
-     "default": "#e04f5f",
+     "default": "#765998",
      "palette": [
+      "#765998",
       "#e04f5f",
       "#f29e4c",
       "#f1c453",
@@ -5359,8 +5393,9 @@
      "materials": [
       "M_JeansLowRise"
      ],
-     "default": "#3b5a85",
+     "default": "#3d5374",
      "palette": [
+      "#3d5374",
       "#3b5a85",
       "#2c3e5c",
       "#6d8fb5",
@@ -5518,8 +5553,9 @@
      "materials": [
       "M_Joggers"
      ],
-     "default": "#f2efe6",
+     "default": "#37425a",
      "palette": [
+      "#37425a",
       "#f2efe6",
       "#2f2f33",
       "#3f6fa8",
@@ -5573,8 +5609,9 @@
      "materials": [
       "M_Jumpsuit"
      ],
-     "default": "#2f2f33",
+     "default": "#2e646f",
      "palette": [
+      "#2e646f",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -5627,8 +5664,9 @@
      "materials": [
       "M_JumpsuitSleeve"
      ],
-     "default": "#7a5c3e",
+     "default": "#a56c4a",
      "palette": [
+      "#a56c4a",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -5733,8 +5771,9 @@
      "materials": [
       "M_KimonoJacket"
      ],
-     "default": "#f4d6d6",
+     "default": "#487c80",
      "palette": [
+      "#487c80",
       "#f4d6d6",
       "#d6e4f4",
       "#dff0d8",
@@ -6269,8 +6308,9 @@
      "materials": [
       "M_Nightgown"
      ],
-     "default": "#f4d6d6",
+     "default": "#ceaac4",
      "palette": [
+      "#ceaac4",
       "#f4d6d6",
       "#d6e4f4",
       "#dff0d8",
@@ -6324,8 +6364,9 @@
      "materials": [
       "M_OffShoulderLong"
      ],
-     "default": "#7a5c3e",
+     "default": "#87506a",
      "palette": [
+      "#87506a",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -6498,8 +6539,9 @@
      "materials": [
       "M_PeplumTop"
      ],
-     "default": "#e04f5f",
+     "default": "#ceaac4",
      "palette": [
+      "#ceaac4",
       "#e04f5f",
       "#f29e4c",
       "#f1c453",
@@ -6672,8 +6714,9 @@
      "materials": [
       "M_PoloLike"
      ],
-     "default": "#f2efe6",
+     "default": "#2e646f",
      "palette": [
+      "#2e646f",
       "#f2efe6",
       "#2f2f33",
       "#3f6fa8",
@@ -6723,8 +6766,9 @@
      "materials": [
       "M_Puffer"
      ],
-     "default": "#e04f5f",
+     "default": "#934147",
      "palette": [
+      "#934147",
       "#e04f5f",
       "#f29e4c",
       "#f1c453",
@@ -6776,8 +6820,9 @@
      "materials": [
       "M_PufferVest"
      ],
-     "default": "#2f2f33",
+     "default": "#596981",
      "palette": [
+      "#596981",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -6949,8 +6994,9 @@
      "materials": [
       "M_Raincoat"
      ],
-     "default": "#e04f5f",
+     "default": "#deae42",
      "palette": [
+      "#deae42",
       "#e04f5f",
       "#f29e4c",
       "#f1c453",
@@ -7057,8 +7103,9 @@
      "materials": [
       "M_RugbyTop"
      ],
-     "default": "#e04f5f",
+     "default": "#b04859",
      "palette": [
+      "#b04859",
       "#e04f5f",
       "#f29e4c",
       "#f1c453",
@@ -7245,8 +7292,9 @@
      "materials": [
       "M_Shacket"
      ],
-     "default": "#7a5c3e",
+     "default": "#833b4a",
      "palette": [
+      "#833b4a",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -7351,8 +7399,9 @@
      "materials": [
       "M_SkirtFlared"
      ],
-     "default": "#f4d6d6",
+     "default": "#be7743",
      "palette": [
+      "#be7743",
       "#f4d6d6",
       "#d6e4f4",
       "#dff0d8",
@@ -7404,8 +7453,9 @@
      "materials": [
       "M_SkirtMaxi"
      ],
-     "default": "#7a5c3e",
+     "default": "#c56d51",
      "palette": [
+      "#c56d51",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -7458,8 +7508,9 @@
      "materials": [
       "M_SkirtMidi"
      ],
-     "default": "#b9b4aa",
+     "default": "#385477",
      "palette": [
+      "#385477",
       "#b9b4aa",
       "#7a7a7a",
       "#e8e2d6",
@@ -7511,8 +7562,9 @@
      "materials": [
       "M_SkirtMini"
      ],
-     "default": "#2f2f33",
+     "default": "#99b4c7",
      "palette": [
+      "#99b4c7",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -7618,8 +7670,9 @@
      "materials": [
       "M_SkirtTiered"
      ],
-     "default": "#f4d6d6",
+     "default": "#8a9e7b",
      "palette": [
+      "#8a9e7b",
       "#f4d6d6",
       "#d6e4f4",
       "#dff0d8",
@@ -7984,8 +8037,9 @@
      "materials": [
       "M_Sundress"
      ],
-     "default": "#f4d6d6",
+     "default": "#99b4c7",
      "palette": [
+      "#99b4c7",
       "#f4d6d6",
       "#d6e4f4",
       "#dff0d8",
@@ -8091,8 +8145,9 @@
      "materials": [
       "M_SweaterCrop"
      ],
-     "default": "#f4d6d6",
+     "default": "#ceaac4",
      "palette": [
+      "#ceaac4",
       "#f4d6d6",
       "#d6e4f4",
       "#dff0d8",
@@ -8145,8 +8200,9 @@
      "materials": [
       "M_SweaterV"
      ],
-     "default": "#b9b4aa",
+     "default": "#be7743",
      "palette": [
+      "#be7743",
       "#b9b4aa",
       "#7a7a7a",
       "#e8e2d6",
@@ -8253,8 +8309,9 @@
      "materials": [
       "M_Sweatshirt"
      ],
-     "default": "#f2efe6",
+     "default": "#deae42",
      "palette": [
+      "#deae42",
       "#f2efe6",
       "#2f2f33",
       "#3f6fa8",
@@ -8521,8 +8578,9 @@
      "materials": [
       "M_TeeCap"
      ],
-     "default": "#e04f5f",
+     "default": "#deae42",
      "palette": [
+      "#deae42",
       "#e04f5f",
       "#f29e4c",
       "#f1c453",
@@ -8628,8 +8686,9 @@
      "materials": [
       "M_TeeElbow"
      ],
-     "default": "#b9b4aa",
+     "default": "#be7743",
      "palette": [
+      "#be7743",
       "#b9b4aa",
       "#7a7a7a",
       "#e8e2d6",
@@ -8788,8 +8847,9 @@
      "materials": [
       "M_TeeSquare"
      ],
-     "default": "#f4d6d6",
+     "default": "#8a9e7b",
      "palette": [
+      "#8a9e7b",
       "#f4d6d6",
       "#d6e4f4",
       "#dff0d8",
@@ -8894,8 +8954,9 @@
      "materials": [
       "M_TrackPants"
      ],
-     "default": "#2f2f33",
+     "default": "#596981",
      "palette": [
+      "#596981",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -9002,8 +9063,9 @@
      "materials": [
       "M_TrenchCoat"
      ],
-     "default": "#7a5c3e",
+     "default": "#a56c4a",
      "palette": [
+      "#a56c4a",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -9217,8 +9279,9 @@
      "materials": [
       "M_Tunic"
      ],
-     "default": "#7a5c3e",
+     "default": "#8a9e7b",
      "palette": [
+      "#8a9e7b",
       "#7a5c3e",
       "#a68a64",
       "#4d5b3a",
@@ -9375,8 +9438,9 @@
      "materials": [
       "M_Waistcoat"
      ],
-     "default": "#2f2f33",
+     "default": "#50627c",
      "palette": [
+      "#50627c",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -9427,8 +9491,9 @@
      "materials": [
       "M_Windbreaker"
      ],
-     "default": "#e04f5f",
+     "default": "#53668b",
      "palette": [
+      "#53668b",
       "#e04f5f",
       "#f29e4c",
       "#f1c453",
@@ -9549,8 +9614,9 @@
      "materials": [
       "M_WrapTop"
      ],
-     "default": "#2f2f33",
+     "default": "#87506a",
      "palette": [
+      "#87506a",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
@@ -9602,8 +9668,9 @@
      "materials": [
       "M_HoodieUp"
      ],
-     "default": "#2f2f33",
+     "default": "#53668b",
      "palette": [
+      "#53668b",
       "#2f2f33",
       "#3b4252",
       "#5b3a3a",
