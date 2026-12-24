@@ -240,7 +240,18 @@ async function runViewport(browser, name, vp) {
     const f = await tabTo(/^(Next:|Move In)/, 260);
     if (!f) break;
     const isMove = /^Move In/.test(f.name);
-    if (step === 3) await audit('creator step 4');
+    if (step === 3) {
+      await audit('creator step 4');
+      const grid = page.locator('.cr-thumb-grid[aria-label="Top garments"]');
+      check(name, 'a card grid is one Tab stop', (await grid.locator('button[tabindex="0"]').count()) === 1);
+      const worn = await grid.locator('.is-selected').innerText();
+      await grid.locator('button[tabindex="0"]').focus();
+      const from = (await focus()).name;
+      await key('ArrowRight');
+      const to = await page.evaluate(() => ({ grid: document.activeElement.closest('.cr-thumb-grid')?.getAttribute('aria-label'), name: window.__a11y.focus().name }));
+      check(name, 'arrow keys move between cards without picking one', to.grid === 'Top garments' && to.name !== from && (await grid.locator('.is-selected').innerText()) === worn, JSON.stringify({ from, to }));
+      if (!(await tabTo(/^(Next:|Move In)/, 260))) break;
+    }
     await key('Enter');
     if (isMove) { moved = true; break; }
     await page.waitForTimeout(500);

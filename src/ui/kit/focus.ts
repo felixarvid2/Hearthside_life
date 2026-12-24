@@ -74,3 +74,44 @@ export function rovingGroup(container: HTMLElement, items: () => HTMLElement[], 
   sync();
   return sync;
 }
+
+/**
+ * One Tab stop for a grid of picture cards (the focused card, else the selected one, else the first). Arrow keys, Home and End
+ * only move focus; Enter or Space picks, because each pick loads a model and makes an undo step. Call the returned `sync`
+ * after cards were selected, hidden or shown.
+ */
+export function cardGroup(grid: HTMLElement): () => void {
+  const cards = () => [...grid.querySelectorAll<HTMLButtonElement>('button')].filter((b) => !b.hidden && !b.disabled);
+  const stopAt = (card: HTMLElement | undefined) => { for (const b of grid.querySelectorAll<HTMLButtonElement>('button')) b.tabIndex = b === card ? 0 : -1; };
+  const sync = () => {
+    const list = cards();
+    stopAt(list.find((b) => b === document.activeElement) ?? list.find((b) => b.classList.contains('is-selected')) ?? list[0]);
+  };
+  grid.addEventListener('focusin', (e) => { const card = cards().find((b) => b === e.target); if (card) stopAt(card); });
+  grid.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const list = cards();
+    const i = list.findIndex((b) => b === e.target);
+    if (i < 0) return;
+    const at = list[i]!;
+    // the card straight above or below; near the last row's end there may be none below, then the last card
+    const row = (down: boolean) => {
+      const beyond = list.filter((b) => (down ? b.offsetTop > at.offsetTop : b.offsetTop < at.offsetTop));
+      const top = down ? beyond[0]?.offsetTop : beyond[beyond.length - 1]?.offsetTop;
+      const line = beyond.filter((b) => b.offsetTop === top);
+      return line.find((b) => b.offsetLeft >= at.offsetLeft) ?? line[line.length - 1];
+    };
+    let to: HTMLElement | undefined;
+    if (e.key === 'ArrowRight') to = list[i + 1];
+    else if (e.key === 'ArrowLeft') to = list[i - 1];
+    else if (e.key === 'ArrowDown') to = row(true);
+    else if (e.key === 'ArrowUp') to = row(false);
+    else if (e.key === 'Home') to = list[0];
+    else if (e.key === 'End') to = list[list.length - 1];
+    else return;
+    e.preventDefault();
+    to?.focus();
+  });
+  sync();
+  return sync;
+}
