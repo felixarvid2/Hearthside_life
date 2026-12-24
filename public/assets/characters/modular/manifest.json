@@ -154,16 +154,6 @@
      "group": "body"
     },
     {
-     "id": "young",
-     "label": "Young",
-     "target": "young",
-     "range": [
-      0,
-      1.5
-     ],
-     "group": "stage"
-    },
-    {
      "id": "build2",
      "label": "Second build",
      "target": "build2",
@@ -182,13 +172,47 @@
       1
      ],
      "group": "stage"
+    },
+    {
+     "id": "young",
+     "label": "Young",
+     "target": "young",
+     "range": [
+      0,
+      1.5
+     ],
+     "group": "stage"
     }
    ],
    "height": 1.8196,
    "license": "CC0 1.0 - Quaternius, Universal Base Characters (Standard)",
    "source": "authoring/characters/bodies/ubc_male",
    "youngSkin": "bodies/ubc_male_skin_young.jpg",
-   "frame": "a"
+   "frame": "a",
+   "proportions": {
+    "head": 1.13,
+    "neck": 0.94,
+    "torso": 0.95,
+    "hips": 0.97,
+    "shoulders": 0.86,
+    "upperArm": 0.9,
+    "foreArm": 0.92,
+    "hand": 0.88,
+    "foot": 0.94
+   },
+   "shape": [
+    {
+     "morph": "build2",
+     "value": 0.75,
+     "young": 0
+    },
+    {
+     "morph": "face2",
+     "value": 0.35,
+     "young": 0.35
+    }
+   ],
+   "skin": "bodies/ubc_male_skin_soft.jpg"
   },
   {
    "id": "ubc_female",
@@ -267,16 +291,6 @@
      "group": "body"
     },
     {
-     "id": "young",
-     "label": "Young",
-     "target": "young",
-     "range": [
-      0,
-      1.5
-     ],
-     "group": "stage"
-    },
-    {
      "id": "build2",
      "label": "Second build",
      "target": "build2",
@@ -295,13 +309,47 @@
       1
      ],
      "group": "stage"
+    },
+    {
+     "id": "young",
+     "label": "Young",
+     "target": "young",
+     "range": [
+      0,
+      1.5
+     ],
+     "group": "stage"
     }
    ],
    "height": 1.7751,
    "license": "CC0 1.0 - Quaternius, Universal Base Characters (Standard)",
    "source": "authoring/characters/bodies/ubc_female",
    "youngSkin": "bodies/ubc_female_skin_young.jpg",
-   "frame": "b"
+   "frame": "b",
+   "proportions": {
+    "head": 1.13,
+    "neck": 0.92,
+    "torso": 0.96,
+    "hips": 0.98,
+    "shoulders": 0.93,
+    "upperArm": 0.94,
+    "foreArm": 0.95,
+    "hand": 0.9,
+    "foot": 0.92
+   },
+   "shape": [
+    {
+     "morph": "build2",
+     "value": 0.4,
+     "young": 0
+    },
+    {
+     "morph": "face2",
+     "value": 0.35,
+     "young": 0.35
+    }
+   ],
+   "skin": "bodies/ubc_female_skin_soft.jpg"
   },
   {
    "id": "ubc_male_lean",
@@ -380,16 +428,6 @@
      "group": "body"
     },
     {
-     "id": "young",
-     "label": "Young",
-     "target": "young",
-     "range": [
-      0,
-      1.5
-     ],
-     "group": "stage"
-    },
-    {
      "id": "build2",
      "label": "Second build",
      "target": "build2",
@@ -406,6 +444,16 @@
      "range": [
       0,
       1
+     ],
+     "group": "stage"
+    },
+    {
+     "id": "young",
+     "label": "Young",
+     "target": "young",
+     "range": [
+      0,
+      1.5
      ],
      "group": "stage"
     }
@@ -429,11 +477,15 @@
     }
    ],
    "proportions": {
-    "shoulders": 0.92,
-    "upperArm": 0.95,
-    "foreArm": 0.96,
-    "neck": 0.92,
-    "head": 1.04
+    "head": 1.15,
+    "neck": 0.9,
+    "torso": 0.94,
+    "hips": 0.95,
+    "shoulders": 0.8,
+    "upperArm": 0.87,
+    "foreArm": 0.9,
+    "hand": 0.87,
+    "foot": 0.93
    },
    "skin": "bodies/ubc_male_skin_soft.jpg"
   },
@@ -514,16 +566,6 @@
      "group": "body"
     },
     {
-     "id": "young",
-     "label": "Young",
-     "target": "young",
-     "range": [
-      0,
-      1.5
-     ],
-     "group": "stage"
-    },
-    {
      "id": "build2",
      "label": "Second build",
      "target": "build2",
@@ -540,6 +582,16 @@
      "range": [
       0,
       1
+     ],
+     "group": "stage"
+    },
+    {
+     "id": "young",
+     "label": "Young",
+     "target": "young",
+     "range": [
+      0,
+      1.5
      ],
      "group": "stage"
     }
@@ -563,9 +615,15 @@
     }
    ],
    "proportions": {
-    "shoulders": 0.97,
-    "neck": 0.95,
-    "head": 1.04
+    "head": 1.15,
+    "neck": 0.9,
+    "torso": 0.95,
+    "hips": 0.95,
+    "shoulders": 0.9,
+    "upperArm": 0.92,
+    "foreArm": 0.94,
+    "hand": 0.89,
+    "foot": 0.91
    },
    "skin": "bodies/ubc_female_skin_soft.jpg"
   }
@@ -10274,10 +10332,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/short_crop/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3082,
+    "triangles": 4134,
     "textureBytes": 0
    },
    "thumbnail": "thumbs/short_crop.webp",
@@ -10307,10 +10365,10 @@
      "default": "#5a3a24"
     }
    ],
-   "source": "authoring/characters/hair/bob_chin/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 1644,
+    "triangles": 4964,
     "textureBytes": 0
    },
    "thumbnail": "thumbs/bob_chin.webp",
@@ -10340,10 +10398,10 @@
      "default": "#6b4428"
     }
    ],
-   "source": "authoring/characters/hair/ponytail_mid/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 6968,
+    "triangles": 5176,
     "textureBytes": 0
    },
    "thumbnail": "thumbs/ponytail_mid.webp",
@@ -10373,10 +10431,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/pixie/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 2672,
+    "triangles": 4134,
     "textureBytes": 0
    },
    "tags": [
@@ -10410,10 +10468,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/curly_medium/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 6680,
+    "triangles": 11375,
     "textureBytes": 0
    },
    "tags": [
@@ -10447,10 +10505,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/mohawk/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 1442,
+    "triangles": 6632,
     "textureBytes": 0
    },
    "tags": [
@@ -10484,10 +10542,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/afro/params.json",
-   "license": "Hearthside original (made with GBH Tool in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 10964,
+    "triangles": 12896,
     "textureBytes": 0
    },
    "tags": [
@@ -10522,10 +10580,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/long_wavy/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 5915,
+    "triangles": 5828,
     "textureBytes": 0
    },
    "tags": [
@@ -10559,10 +10617,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/bob_bangs/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3071,
+    "triangles": 5842,
     "textureBytes": 0
    },
    "tags": [
@@ -10596,10 +10654,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/braid_single/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3383,
+    "triangles": 5344,
     "textureBytes": 0
    },
    "tags": [
@@ -10633,10 +10691,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/pigtails/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 6310,
+    "triangles": 6926,
     "textureBytes": 0
    },
    "tags": [
@@ -10669,10 +10727,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/top_bun/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3711,
+    "triangles": 4936,
     "textureBytes": 0
    },
    "tags": [
@@ -10706,10 +10764,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/afro_short/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3558,
+    "triangles": 9876,
     "textureBytes": 0
    },
    "tags": [
@@ -10743,10 +10801,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/bob_long/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3692,
+    "triangles": 4964,
     "textureBytes": 0
    },
    "tags": [
@@ -10779,10 +10837,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/bob_side/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3524,
+    "triangles": 4964,
     "textureBytes": 0
    },
    "tags": [
@@ -10815,10 +10873,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/box_braids/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 7104,
+    "triangles": 14208,
     "textureBytes": 0
    },
    "tags": [
@@ -10852,10 +10910,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/braided_ponytail/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 4895,
+    "triangles": 5608,
     "textureBytes": 0
    },
    "tags": [
@@ -10890,10 +10948,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/braids_two/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 4140,
+    "triangles": 6528,
     "textureBytes": 0
    },
    "tags": [
@@ -10927,10 +10985,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/caesar/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 5332,
+    "triangles": 4294,
     "textureBytes": 0
    },
    "tags": [
@@ -10964,10 +11022,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/cornrows/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 7240,
+    "triangles": 6972,
     "textureBytes": 0
    },
    "tags": [
@@ -11001,10 +11059,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/crew_cut/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 2064,
+    "triangles": 4654,
     "textureBytes": 0
    },
    "tags": [
@@ -11037,10 +11095,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/curly_bob/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 5354,
+    "triangles": 11186,
     "textureBytes": 0
    },
    "tags": [
@@ -11074,10 +11132,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/curly_short/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 4250,
+    "triangles": 7433,
     "textureBytes": 0
    },
    "tags": [
@@ -11110,10 +11168,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/curtain_bangs/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 4152,
+    "triangles": 5732,
     "textureBytes": 0
    },
    "tags": [
@@ -11147,10 +11205,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/dreads_short/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 7013,
+    "triangles": 11892,
     "textureBytes": 0
    },
    "tags": [
@@ -11183,10 +11241,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/faux_hawk/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 1915,
+    "triangles": 3684,
     "textureBytes": 0
    },
    "tags": [
@@ -11219,10 +11277,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/half_up/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 5736,
+    "triangles": 8668,
     "textureBytes": 0
    },
    "tags": [
@@ -11255,10 +11313,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/ivy_league/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 2362,
+    "triangles": 3340,
     "textureBytes": 0
    },
    "tags": [
@@ -11291,10 +11349,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/layered_medium/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 5992,
+    "triangles": 7508,
     "textureBytes": 0
    },
    "tags": [
@@ -11327,10 +11385,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/locs_long/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 5240,
+    "triangles": 13296,
     "textureBytes": 0
    },
    "tags": [
@@ -11363,10 +11421,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/long_bangs/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3331,
+    "triangles": 5842,
     "textureBytes": 0
    },
    "tags": [
@@ -11400,10 +11458,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/long_beach/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 4878,
+    "triangles": 5844,
     "textureBytes": 0
    },
    "tags": [
@@ -11437,10 +11495,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/long_center/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3826,
+    "triangles": 4964,
     "textureBytes": 0
    },
    "tags": [
@@ -11473,10 +11531,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/long_curly/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 10572,
+    "triangles": 12712,
     "textureBytes": 0
    },
    "tags": [
@@ -11510,10 +11568,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/long_layered/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 5986,
+    "triangles": 7508,
     "textureBytes": 0
    },
    "tags": [
@@ -11546,10 +11604,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/long_side_part/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 4180,
+    "triangles": 4964,
     "textureBytes": 0
    },
    "tags": [
@@ -11582,10 +11640,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/long_straight/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3830,
+    "triangles": 5236,
     "textureBytes": 0
    },
    "tags": [
@@ -11618,10 +11676,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/low_bun/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 2539,
+    "triangles": 4816,
     "textureBytes": 0
    },
    "tags": [
@@ -11654,10 +11712,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/messy_bun/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 2749,
+    "triangles": 5563,
     "textureBytes": 0
    },
    "tags": [
@@ -11691,10 +11749,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/middle_part/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 2676,
+    "triangles": 3348,
     "textureBytes": 0
    },
    "tags": [
@@ -11727,10 +11785,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/mullet/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3682,
+    "triangles": 5910,
     "textureBytes": 0
    },
    "tags": [
@@ -11764,10 +11822,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/ponytail_high/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3078,
+    "triangles": 5176,
     "textureBytes": 0
    },
    "tags": [
@@ -11800,10 +11858,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/ponytail_low/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3168,
+    "triangles": 5176,
     "textureBytes": 0
    },
    "tags": [
@@ -11836,10 +11894,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/ponytail_side/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3900,
+    "triangles": 5798,
     "textureBytes": 0
    },
    "tags": [
@@ -11872,10 +11930,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/receding/params.json",
-   "license": "Hearthside original (made with GBH Tool in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 2102,
+    "triangles": 4134,
     "textureBytes": 0
    },
    "tags": [
@@ -11908,10 +11966,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/shag/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 5168,
+    "triangles": 9730,
     "textureBytes": 0
    },
    "tags": [
@@ -11944,10 +12002,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/short_textured/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 6258,
+    "triangles": 4654,
     "textureBytes": 0
    },
    "tags": [
@@ -11980,10 +12038,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/shoulder_straight/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3130,
+    "triangles": 4964,
     "textureBytes": 0
    },
    "tags": [
@@ -12016,10 +12074,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/side_part_short/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 1517,
+    "triangles": 3340,
     "textureBytes": 0
    },
    "tags": [
@@ -12052,10 +12110,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/side_swept/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 3720,
+    "triangles": 4740,
     "textureBytes": 0
    },
    "tags": [
@@ -12088,10 +12146,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/slick_back/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 2289,
+    "triangles": 3826,
     "textureBytes": 0
    },
    "tags": [
@@ -12124,10 +12182,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/space_buns/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 5556,
+    "triangles": 6350,
     "textureBytes": 0
    },
    "tags": [
@@ -12161,10 +12219,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/spiky/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 4236,
+    "triangles": 4908,
     "textureBytes": 0
    },
    "tags": [
@@ -12197,10 +12255,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/top_knot/params.json",
-   "license": "Hearthside original (made with GBH Tool in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 14520,
+    "triangles": 4312,
     "textureBytes": 0
    },
    "tags": [
@@ -12235,10 +12293,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/twists_short/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 8310,
+    "triangles": 14208,
     "textureBytes": 0
    },
    "tags": [
@@ -12272,10 +12330,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/undercut/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 1820,
+    "triangles": 3164,
     "textureBytes": 0
    },
    "tags": [
@@ -12308,10 +12366,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/waist_length/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 5727,
+    "triangles": 6132,
     "textureBytes": 0
    },
    "tags": [
@@ -12344,10 +12402,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/wavy_medium/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 6537,
+    "triangles": 5124,
     "textureBytes": 0
    },
    "tags": [
@@ -12381,10 +12439,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/wolf_cut/cards.json",
-   "license": "Hearthside original (hair cards generated with HairDeck, Apache-2.0, from our own FLUX reference picture; meshed and fitted in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 4230,
+    "triangles": 8770,
     "textureBytes": 0
    },
    "tags": [
@@ -12418,10 +12476,10 @@
      "default": "#4a3020"
     }
    ],
-   "source": "authoring/characters/hair/buzz_cut/params.json",
-   "license": "Hearthside original (made with GBH Tool in Blender on Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/styles.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "stats": {
-    "triangles": 548,
+    "triangles": 1872,
     "textureBytes": 0
    },
    "tags": [

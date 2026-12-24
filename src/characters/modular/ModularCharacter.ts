@@ -10,7 +10,7 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { AnimId } from '../../core/anim';
 import type { Hex, LifeStage, OutfitCategory, Posture } from '../../core/types';
 import { Animator } from '../animation';
-import { CHILD_MOTION_BONES, CRADLE_PAIRS, CURL_BONES, RECLINE_LEAN, STANCE_BONES, STOOP_BONES, aimBone, applyChildMotion, applyCradle, applyCurl, applyStance, applyStoop, bindBones, rotateInModel, stageLook } from '../stagePose';
+import { CHILD_MOTION_BONES, CRADLE_PAIRS, CURL_BONES, EASE_CLIPS, EASE_LEG_PAIRS, RECLINE_LEAN, STANCE_BONES, STOOP_BONES, aimBone, applyChildMotion, applyCradle, applyCurl, applyEaseArms, applyEaseLegs, applyStance, applyStoop, bindBones, rotateInModel, stageLook } from '../stagePose';
 import type { BindBone } from '../stagePose';
 import type { ModularAssetCache } from './cache';
 import { underwearStyle } from './underwear';
@@ -66,6 +66,8 @@ interface BodyInstance {
   stageRig: StageRig;
   /** Bind pose of the cradle arms. */
   cradleBind: Map<string, BindBone>;
+  /** Bind data of the legs (standing at ease). */
+  legBind: Map<string, BindBone>;
   /** Pelvis length of the body at bind, for the clips' own hip ratio. */
   pelvisLength: number;
 }
@@ -271,6 +273,10 @@ export class ModularCharacter {
   private stanceWeight = 0;
   private idleWeight = 0;
   private strideWeight = 0;
+  /** Legs standing at ease (applyEaseLegs), eased in for the clips that only move the upper body. */
+  private easeWeight = 0;
+  private readonly pelvisSaved = new THREE.Vector3();
+  private pelvisMoved = false;
   private lapWeight = 0;
   /** A child's own movement (stagePose.applyChildMotion): cross-fading weights, a running clock and a per-person offset. */
   private motionW = { idle: 0, walk: 0, sit: 0 };
@@ -421,6 +427,9 @@ export class ModularCharacter {
     const d = Math.min(dt, 0.1);
     // give the bones back what the clips wrote last time: the mixer skips a track whose value did not change
     for (const [bone, q] of this.fxSaved) bone.quaternion.copy(q);
+    const pelvis = this.body?.bones.get('pelvis');
+    if (this.pelvisMoved && pelvis) pelvis.position.copy(this.pelvisSaved);
+    this.pelvisMoved = false;
     this.animator?.update(d);
     this.applyPoseFx(d);
   }
@@ -445,7 +454,12 @@ export class ModularCharacter {
     this.idleWeight = THREE.MathUtils.damp(this.idleWeight, resting ? 1 : 0, 12, dt);
     if (this.idleWeight < 0.001) this.idleWeight = 0;
     if (this.idleWeight) save(['Head']);
-    const stance = look.stance ?? (0.075 * this.idleWeight);
+    const standing = animator.posture === 'standing' && EASE_CLIPS.has(animator.cycle?.clip ?? '');
+    this.easeWeight = THREE.MathUtils.damp(this.easeWeight, standing ? 1 : 0, 12, dt);
+    if (this.easeWeight < 0.001) this.easeWeight = 0;
+    if (this.easeWeight) save(Object.keys(EASE_LEG_PAIRS));
+    if (this.idleWeight) save(Object.keys(CRADLE_PAIRS));
+    const stance = (look.stance ?? 0) * (1 - this.easeWeight);
     const moving = /walk|jog|run/i.test(animator.playing ?? '');
     const carry = this.cradleOn || needCradle;
     this.strideWeight = THREE.MathUtils.damp(this.strideWeight, moving && !carry ? 1 : 0, 15, dt);
@@ -472,6 +486,12 @@ export class ModularCharacter {
     if ((stance || this.strideWeight) && !carry) {
       const room = body.armRoom * (this.stanceWeight * this.idleWeight + this.strideWeight * 0.85);
       applyStance(bones, stance * this.stanceWeight, room);
+    }
+    if (this.easeWeight && this.fit) {
+      const pelvis = bones.get('pelvis');
+      if (pelvis) { this.pelvisSaved.copy(pelvis.position); this.pelvisMoved = true; }
+      applyEaseLegs(bones, body.legBind, this.fit.ankle, this.easeWeight);
+      applyEaseArms(bones, body.cradleBind, 0.13 + body.armRoom, 0.86 * this.idleWeight);
     }
     if (this.lapWeight && !carry) {
       const lift = body.def.frame === 'b' ? 0.125 : 0.053;
@@ -529,7 +549,7 @@ export class ModularCharacter {
       if (head) rotateInModel(head, PITCH_AXIS, -0.12);
     }
     const head = bones.get('Head');
-    if (head && this.idleWeight) rotateInModel(head, PITCH_AXIS, -0.155 * this.idleWeight);
+    if (head && this.idleWeight) rotateInModel(head, PITCH_AXIS, -(0.155 + 0.09 * Math.min(1, body.youth.value)) * this.idleWeight);
     this.cradleWeight = ease(this.cradleWeight, this.cradleOn ? 1 : 0, 4);
     if (this.cradleWeight > 0) applyCradle(bones, body.cradleBind, this.cradleWeight);
   }
@@ -707,7 +727,7 @@ export class ModularCharacter {
     this.refreshSkinMap(body);
     for (const e of body.eyes) hexColor(this.look.colors.eyes, e.uniform.value);
     const hairColor = hexColor(this.look.colors.hair);
-    const browTint = hairColor.clone().lerp(skin, body.youth.value * (this.stage === 'baby' ? 0.57 : 0.32));
+    const browTint = hairColor.clone().lerp(skin, body.youth.value * (this.stage === 'baby' ? 0.6 : 0.42));
     for (const m of body.brows) (m as THREE.MeshStandardMaterial).color?.copy(browTint);
 
     for (const p of this.garments.values()) {
@@ -866,6 +886,7 @@ export class ModularCharacter {
     const saved = { p: this.root.position.clone(), r: this.root.rotation.clone(), s: this.root.scale.clone() };
     this.root.position.set(0, 0, 0); this.root.rotation.set(0, 0, 0); this.root.scale.setScalar(1);
     const cradleBind = bindBones(scene, CRADLE_PAIRS);
+    const legBind = bindBones(scene, EASE_LEG_PAIRS);
     const calfBind = bindBones(scene, { calf_l: 'foot_l', calf_r: 'foot_r' });
     this.root.position.copy(saved.p); this.root.rotation.copy(saved.r); this.root.scale.copy(saved.s);
     const pelvis = bones.get('pelvis');
@@ -873,9 +894,10 @@ export class ModularCharacter {
       def, rig: this.manifest.rigs.find((r) => r.id === def.rig) as RigProfile, url, scene, bones, inverses, regions, meshes, skeletons,
       materials: [...cloned.values()], skin, eyes, brows, masked, youth, lining, baseLayer, garmentFit: new THREE.Vector4(), coatHem: { value: 2 }, armRoom: 0,
       youngSkin: { pending: new Set(), adult: new Map(skin.map((x) => [x.mat, (x.mat as THREE.MeshStandardMaterial).map ?? null])), maps: new Map() }, crownAboveHead: Math.max(0.1, def.height - headY),
-      stageRig: new StageRig(bones, def.height), cradleBind, calfBind, pelvisLength: pelvis ? pelvis.position.length() : 0,
+      stageRig: new StageRig(bones, def.height), cradleBind, calfBind, legBind, pelvisLength: pelvis ? pelvis.position.length() : 0,
     };
-    this.stoopWeight = this.idleWeight = this.stanceWeight = this.cradleWeight = this.reclineWeight = this.curlWeight = 0;
+    this.pelvisMoved = false;
+    this.stoopWeight = this.idleWeight = this.easeWeight = this.stanceWeight = this.cradleWeight = this.reclineWeight = this.curlWeight = 0;
     this.fxSaved.clear();
     this.applyStage(this.body);
   }

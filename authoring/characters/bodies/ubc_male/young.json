@@ -1,0 +1,19 @@
+{
+ "child": {
+  "awake": 0.003,
+  "eye": 1.36,
+  "eye_tall": 1.1,
+  "eye_apart": 0.001,
+  "eye_down": 0.003,
+  "nose": 0.66,
+  "mouth": 0.8,
+  "smile": 0.004,
+  "shorten": 0.16,
+  "wide": 0.08,
+  "cheek": 0.006,
+  "brow_thick": 0.6,
+  "brow_len": 0.78,
+  "brow_up": 0.003,
+  "lash_wing": 0.35
+ }
+}

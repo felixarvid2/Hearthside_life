@@ -26,7 +26,7 @@ const W = Number(q.get('w')) || 1500, H = Number(q.get('h')) || 520;
 const CX = Number(q.get('cx')) || 0, CY = Number(q.get('cy')) || 0.85, CD = Number(q.get('d')) || 0;
 
 interface Member { stage: LifeStage; frame: 'a' | 'b'; skin: string; hair: string }
-const FAMILY: Member[] = [
+const ALL: Member[] = [
   { stage: 'baby', frame: 'a', skin: '#e0b48f', hair: '#5a3b24' },
   { stage: 'toddler', frame: 'b', skin: '#c68f60', hair: '#2b1d14' },
   { stage: 'child', frame: 'a', skin: '#e8c39d', hair: '#8a5a2b' },
@@ -35,7 +35,11 @@ const FAMILY: Member[] = [
   { stage: 'adult', frame: 'b', skin: '#f0cfb5', hair: '#a8643a' },
   { stage: 'elder', frame: 'a', skin: '#d9b08c', hair: '#c9c9c9' },
 ];
-const SPACING = 1.0;
+const ONLY = (q.get('only') ?? '').split(',').filter(Boolean);
+const FAMILY = ONLY.length ? ALL.filter((m) => ONLY.includes(m.stage) || ONLY.includes(m.stage + '.' + m.frame)) : ALL;
+// only=child,adult.b keeps some; sp=<metres> spacing; cup=<metres> camera above the close-up's centre; hair=<id>|none; yaw=<radians>; level=1 lines the heads up; still=1 stops the child motion
+const SPACING = Number(q.get('sp')) || 1.0;
+const CUP = q.has('cup') ? Number(q.get('cup')) : 0.2, HAIR = q.get('hair'), YAW = Number(q.get('yaw')) || 0, LEVEL = q.has('level'), STILL = q.has('still');
 
 // frame=a|b puts every stage on that frame; bodies=second draws each frame's second build (BodyPresetDef.base) instead of its default
 const FRAME = q.get('frame');
@@ -86,6 +90,7 @@ async function main(): Promise<void> {
       const second = mf.bodies.find((b) => b.base === mf.defaults.bodyByFrame[m.frame]);
       if (second) app.modular = { ...deriveModularLook(app, mf, undefined, m.stage), bodyId: second.id };
     }
+    if (HAIR) { app.modular ??= deriveModularLook(app, runtime.manifest, undefined, m.stage); (app.modular as { hairId: string | null }).hairId = HAIR === 'none' ? null : HAIR; }
     const v = new ModularCharacterView(runtime, clips, app, {} as never, m.stage);
     v.root.traverse((o) => { o.castShadow = true; });
     scene.add(v.root);
@@ -103,6 +108,7 @@ async function main(): Promise<void> {
   const posture = POSE === 'sit' ? 'seated' : POSE === 'lie' ? 'lying' : 'standing';
   const mid = (FAMILY.length - 1) / 2;
   await Promise.all(views.map(async (v, i) => {
+    if (STILL) v.setChildMotion(false);
     while (v.busy) await new Promise((r) => setTimeout(r, 20));
     v.play(anim, { fade: 0, posture });
     if (POSE === 'idle' || POSE === 'sit') v.setBabyUpright(POSE === 'idle' || POSE === 'sit');
@@ -110,8 +116,9 @@ async function main(): Promise<void> {
     v.update(0.0001);
     const x = (i - mid) * SPACING;
     const m = FAMILY[i]!;
-    v.root.rotation.y = POSE === 'walk' ? 0.5 : 0;
+    v.root.rotation.y = POSE === 'walk' ? 0.5 : YAW;
     v.root.position.set(x, -v.floorDrop, 0);
+    if (LEVEL) { v.root.updateMatrixWorld(true); v.root.position.y += CY - (v.bone('Head')!.getWorldPosition(new THREE.Vector3()).y + 0.08); }
     if (POSE === 'sit') {
       const p = seatedPlacement({ x, y: 0.45, z: -0.2 }, 0, m.frame, 'mpfb', { stage: m.stage, modular: true });
       v.root.position.set(p.x, p.y, p.z); v.root.rotation.y = p.yaw;
@@ -122,7 +129,7 @@ async function main(): Promise<void> {
   }));
   if (POSE === 'carry') {
     // the grown-up woman holds the baby
-    const carrier = views[5]!, baby = views[0]!;
+    const carrier = views[FAMILY.findIndex((m) => m.stage === 'adult' && m.frame === 'b')]!, baby = views[0]!;
     carrier.setCarrying(true); baby.setBabyUpright(false); baby.play('sleep', { fade: 0, posture: 'lying' });
     for (let i = 0; i < 40; i++) { carrier.update(0.05); baby.update(0.05); }
     const tmp = new THREE.Vector3();
@@ -134,7 +141,7 @@ async function main(): Promise<void> {
 
   const cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 60);
   const span = FAMILY.length * SPACING;
-  if (CAM === 'close') { cam.position.set(CX, CY + 0.2, CD || 4.2); cam.lookAt(CX, CY, 0); }
+  if (CAM === 'close') { cam.position.set(CX, CY + CUP, CD || 4.2); cam.lookAt(CX, CY, 0); }
   else if (CAM === 'side') { cam.position.set(7.5, 1.0, 0.5); cam.lookAt(0, 0.8, 0); }
   else if (POSE === 'lie') { cam.position.set(0, 7, 5); cam.lookAt(0, 0.4, 0); }
   else { const d = span / (2 * Math.tan(THREE.MathUtils.degToRad(13)) * (W / H)) * 1.05; cam.position.set(CAM === 'three' ? d * 0.45 : 0, 0.9, d); cam.lookAt(0, 0.8, 0); }

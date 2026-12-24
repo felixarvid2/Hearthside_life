@@ -9,6 +9,9 @@ const landmarks = new Map([
   ['ubc_female', { eye: 1.658, center: 0.037, mouth: 1.586 }],
 ]);
 
+/** How far the `young` shape is applied at each stage (see stageProportions.ts). */
+const YOUTH: Partial<Record<LifeStage, number>> = { baby: 1, toddler: 1, child: 1, teen: 0.4 };
+
 /** Relax the inward-sloping brows and lift the corners of the resting mouth. The
  * lashes share the brow primitive, so move the skin and hair with the same falloff.
  * Only positions are private here. Preserve the authored normals at UV seams and
@@ -20,7 +23,6 @@ export function softenFace(g: THREE.BufferGeometry, body: BodyPresetDef, materia
   const eyes = body.eyeMaterials?.includes(material);
   if (!brow && !eyes && !body.skinMaterials.includes(material)) return;
   const source = g.getAttribute('position');
-  const young = youngIndex === undefined ? undefined : g.morphAttributes.position?.[youngIndex];
   const p = source.clone();
   const { smoothstep } = THREE.MathUtils;
   if (!eyes) for (let i = 0; i < p.count; i++) {
@@ -37,47 +39,13 @@ export function softenFace(g: THREE.BufferGeometry, body: BodyPresetDef, materia
   }
   g.setAttribute('position', p);
 
-  // The GLBs share a single young shape. Lower the eye line (including the
-  // eyeballs and lashes), fill the cheeks and shorten the lower face most
-  // in infancy. Always start from the same rest pose when aging up or down.
-  const rest = p.clone();
+  // The corrections above belong to the grown-up face. The `young` shape is authored against the
+  // untouched mesh, so they fade out by as much as that shape fades in.
+  if (youngIndex === undefined || eyes) return;
+  const grown = p.clone();
   return (stage) => {
-    const k = stage === 'baby' ? 1 : stage === 'toddler' ? 0.78 : stage === 'child' ? 0.48 : stage === 'teen' ? 0.13 : 0;
-    for (let i = 0; i < p.count; i++) {
-      const x = rest.getX(i), y = rest.getY(i), z = rest.getZ(i);
-      const ax = Math.abs(x), dy = y - face.eye;
-      const front = (eyes || brow ? 1 : smoothstep(z, 0.005, 0.057)) * k;
-      const cheek = smoothstep(ax, 0.012, 0.061) * (1 - smoothstep(ax, 0.084, 0.107))
-        * (1 - smoothstep(Math.abs(dy + 0.067), 0.008, 0.099));
-      const nose = (1 - smoothstep(ax, 0.008, 0.027)) * (1 - smoothstep(Math.abs(dy + 0.043), 0.009, 0.031));
-      const eyeLine = 1 - smoothstep(Math.abs(dy), 0.018, 0.124);
-      const chin = smoothstep(-dy, 0.059, 0.115);
-      // The eyebrow and lash islands share a material. Fit the brow to a
-      // low, rounded arch in the final young shape, avoiding the lash line.
-      const offset = young?.getY(i) ?? 0;
-      const isArch = brow && (source.getY(i) + offset > face.eye + 0.008 || ax < 0.016);
-      if (isArch) {
-        const t = (ax - 0.035) / 0.028;
-        const center = face.eye + 0.026 - 0.005 * t * t;
-        const lifted = y + offset;
-        const amount = Math.min(1, k * 1.65);
-        const target = center + (lifted - center) * (body.frame === 'a' ? 0.43 : 0.63);
-        p.setXYZ(i, x, y + amount * (target - lifted) - 0.015*k, z + 0.0025 * amount);
-        continue;
-      }
-      const smile = smoothstep(ax, 0.005, 0.026) * (1 - smoothstep(ax, 0.028, 0.05))
-        * (1 - smoothstep(Math.abs(y - face.mouth), 0.002, 0.024));
-      const lid = (1 - smoothstep(Math.abs(ax - face.center), 0.005, 0.025))
-        * (1 - smoothstep(Math.abs(dy), 0.006, 0.02));
-      // Spread the roundness along the lower jaw, keeping the temple
-      // and the hairline in place. Blend out towards the neck seam.
-      const jaw = smoothstep(-dy, 0.05, 0.119) * (1 - smoothstep(ax, 0.062, 0.10));
-      const lip = (1 - smoothstep(ax, 0.013, 0.044))
-        * (1 - smoothstep(Math.abs(y - face.mouth), 0.006, 0.027));
-      p.setXYZ(i, x * (1 + front * (0.019 * cheek + 0.26 * jaw - 0.09 * lip)),
-        y + front * (0.008 * chin - 0.014 * eyeLine + 0.0012 * smile + dy * 0.26 * lid),
-        z + front * (0.003 * cheek - 0.009 * nose - 0.004 * chin - 0.001 * lip));
-    }
+    const keep = 1 - (YOUTH[stage] ?? 0);
+    for (let i = 0; i < p.count; i++) p.setY(i, source.getY(i) + (grown.getY(i) - source.getY(i)) * keep);
     p.needsUpdate = true;
   };
 }
