@@ -17,14 +17,14 @@
 
 Hearthside Life is an original single-player life simulation for the browser. There is no pre-made neighbourhood to move into: you create the people, build the house and decide what kind of life they should have.
 
-The first public build, **v0.1.0**, is available for Android and Linux. It is still in active development, but the core loop is playable from character creation to everyday life at home.
+**v0.3.0** is available for Android and Linux. It is still in active development, but the core loop is playable from character creation to everyday life at home.
 
 ## Play
 
-Download **Hearthside Life 0.1.0** from [Releases](https://github.com/felixarvid2/Hearthside_life/releases/latest):
+Download **Hearthside Life 0.3.0** from [Releases](https://github.com/felixarvid2/Hearthside_life/releases/latest):
 
-- **Android** – install `hearthside-life-0.1.0.apk` (allow installs from unknown sources).
-- **Linux** – install `hearthside-life_0.1.0_amd64.deb`.
+- **Android** – install `hearthside-life-0.3.0.apk` (allow installs from unknown sources).
+- **Linux** – install `hearthside-life_0.3.0_amd64.deb`.
 - **Browser** – run the development build with the commands under *Development*.
 
 ## Create a life
