@@ -41,9 +41,9 @@ const wrap = `
 `;
 
 const sprigs = `
-  vec2 coords = vec2(vCut.x+vCut.z*0.37,yCut)*7.0;
+  vec3 coords = laid(7.0);
   coords.x += 0.5*mod(floor(coords.y),2.0);
-  vec2 petal = fract(coords)-0.5;
+  vec2 petal = (fract(coords.xy)-0.5)*vec2(coords.z,1.0);
   float stem = abs(petal.x-0.3*petal.y);
   float leaf = length(vec2((petal.y+0.08)*2.1,petal.x+0.115));
   float bud = length(petal-vec2(0.034,0.116));

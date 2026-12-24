@@ -86,6 +86,8 @@ export interface BodyPresetDef {
   shape?: Array<{ morph: string; value: number; young: number }>;
   /** Bone proportions of this body on top of the life stage's (factors; see StageProportions). */
   proportions?: Partial<Record<'head' | 'neck' | 'torso' | 'hips' | 'shoulders' | 'upperArm' | 'foreArm' | 'hand' | 'thigh' | 'shin' | 'foot', number>>;
+  /** Used instead of `proportions` at the child stages: girls and boys are built alike. */
+  childProportions?: BodyPresetDef['proportions'];
   /** Skin texture drawn in place of the skin material's own map (same layout), for the stages that do not use `youngSkin`. */
   skin?: string;
   /**

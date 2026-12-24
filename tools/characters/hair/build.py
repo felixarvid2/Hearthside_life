@@ -32,7 +32,7 @@ def rig(body):
 def keys(head, p):
     """hat: everything above a hat's edge lies on the scalp. young, face2: moves with the skin beneath it."""
     d = unit(p - head.C); R = head.radius(d); h = np.linalg.norm(p - head.C, axis=1) - R
-    w = smoothstep(head.eye + 0.015, head.eye + 0.040, p[:, 1])
+    w = smoothstep(head.eye - 0.002, head.eye + 0.024, p[:, 1])
     hat = (head.C + d * (R + 0.003 + 0.003 * np.clip(h / 0.04, 0, 1))[:, None] - p) * w[:, None] * (h > 0.002)[:, None]
     out = {"hat": hat}
     from scipy.spatial import cKDTree
@@ -40,7 +40,32 @@ def keys(head, p):
     P = head.P[~ear]; dist, i = cKDTree(P).query(p, k=20); w = 1 / (dist + 0.012) ** 2; w /= w.sum(1, keepdims=True)
     for k in ("young", "face2"):
         out[k] = (head.keys[k][~ear][i] * w[..., None]).sum(1)
+    # a child's shoulders sit right under the chin: what hangs below it is a third shorter
+    out["young"][:, 1] += 0.35 * np.maximum(0, head.eye - 0.115 - p[:, 1])
     return out
+
+
+def skeleton(g, sk):
+    """The joints with their parents, without the body's meshes: (nodes, scene roots, skin)."""
+    nodes = json.loads(json.dumps(g.json["nodes"]))
+    for x in nodes:
+        x.pop("mesh", None); x.pop("skin", None)
+    # only the joints and their parents; then the hair's own node
+    par = {ch: i for i, x in enumerate(nodes) for ch in x.get("children", [])}; keep = set()
+    for i in sk["joints"]:
+        while i is not None and i not in keep:
+            keep.add(i); i = par.get(i)
+    order = sorted(keep); new = {o: i for i, o in enumerate(order)}; out = []
+    for o in order:
+        x = nodes[o]; ch = [new[q] for q in x.get("children", []) if q in new]; x.pop("children", None); x.pop("extras", None)
+        if ch:
+            x["children"] = ch
+        out.append(x)
+    roots = [new[o] for o in order if par.get(o) not in keep]
+    skin = {"joints": [new[i] for i in sk["joints"]], "name": sk.get("name", "Armature")}
+    if "skeleton" in sk and sk["skeleton"] in new:
+        skin["skeleton"] = new[sk["skeleton"]]
+    return out, roots, skin
 
 
 def attempt(job):
@@ -59,24 +84,7 @@ def build(job):
     t = np.clip((Hy - p[:, 1]) / max(0.02, Hy - Ny + 0.08), 0, 1); W = np.stack([1 - t, t * 0.7, t * 0.3, 0 * t], 1).astype(np.float32)
     J = np.tile(np.array([names.index("Head"), names.index("neck_01"), names.index("spine_03"), 0], np.uint8), (len(p), 1)); J[W == 0] = 0
     K = keys(head, p)
-    nodes = json.loads(json.dumps(g.json["nodes"])); rigid = [x for x in nodes]
-    for x in rigid:
-        x.pop("mesh", None); x.pop("skin", None)
-    # only the joints and their parents; then the hair's own node
-    par = {ch: i for i, x in enumerate(nodes) for ch in x.get("children", [])}; keep = set()
-    for i in sk["joints"]:
-        while i is not None and i not in keep:
-            keep.add(i); i = par.get(i)
-    order = sorted(keep); new = {o: i for i, o in enumerate(order)}; out = []
-    for o in order:
-        x = nodes[o]; ch = [new[q] for q in x.get("children", []) if q in new]; x.pop("children", None); x.pop("extras", None)
-        if ch:
-            x["children"] = ch
-        out.append(x)
-    roots = [new[o] for o in order if par.get(o) not in keep]
-    skin = {"joints": [new[i] for i in sk["joints"]], "name": sk.get("name", "Armature")}
-    if "skeleton" in sk and sk["skeleton"] in new:
-        skin["skeleton"] = new[sk["skeleton"]]
+    out, roots, skin = skeleton(g, sk)
     out.append({"name": f"Hair_{hid}", "mesh": 0, "skin": 0})
     doc = {"asset": {"version": "2.0", "generator": "Hearthside hair builder"}, "scene": 0, "scenes": [{"name": "Scene", "nodes": roots + [len(out) - 1]}], "nodes": out, "skins": [skin],
            "materials": [{"name": "M_Hair", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [0.8, 0.8, 0.8, 1], "metallicFactor": 0, "roughnessFactor": 0.8}}]}
@@ -110,7 +118,7 @@ def main():
             h["license"] = "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)"
             h["stats"] = {"triangles": tris[h["id"]], "textureBytes": 0}
             h["followsMorphs"] = ["young", "face2"]
-    json.dump(man, open(path, "w"), indent=1, ensure_ascii=False)
+    open(path, "w").write(json.dumps(man, indent=1, ensure_ascii=False) + "\n")
     print(" ".join(f"{k}:{v}" for k, v in tris.items()))
     sys.exit(1 if failed else 0)
 

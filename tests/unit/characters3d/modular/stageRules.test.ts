@@ -75,7 +75,7 @@ describe('derived looks of every stage', () => {
     }
     expect(deriveModularLook(app('a'), m, undefined, 'baby').outfits.everyday).toEqual({ top: 'tshirt_crew', bottom: 'trousers_straight' });
     const toddler = deriveModularLook(app('b'), m, undefined, 'toddler').outfits.everyday!;
-    expect(toddler.top).toBe('tshirt_crew');
+    expect(toddler.top).toBe('raglan_tee');
     expect(toddler.bottom).toBe('shorts_mid');
     // grown-ups keep the manifest defaults
     expect(deriveModularLook(app('a'), m).outfits.everyday).toEqual({ top: 'tshirt_crew', bottom: 'trousers_straight' });

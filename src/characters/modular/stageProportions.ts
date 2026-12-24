@@ -56,9 +56,9 @@ const ADULT: StageProportions = { height: 1, head: 1, neck: 1, torso: 1, hips: 1
  * are checked in tests/unit/characters3d/modular/stageReference.test.ts. The rest is tuned by eye (dev/stages.html).
  */
 export const STAGE_PROPORTIONS: Readonly<Record<LifeStage, Readonly<StageProportions>>> = {
-  baby: { height: 0.38, head: 1.74, neck: 0.54, torso: 0.94, hips: 1.06, shoulders: 0.94, upperArm: 0.74, foreArm: 0.73, hand: 0.79, thigh: 0.62, shin: 0.55, foot: 0.72, weight: 0.7, young: 1 },
-  toddler: { height: 0.5, head: 1.5, neck: 0.58, torso: 0.95, hips: 0.95, shoulders: 0.81, upperArm: 0.8, foreArm: 0.8, hand: 0.83, thigh: 0.66, shin: 0.64, foot: 0.88, weight: 0.35, young: 1 },
-  child: { height: 0.68, head: 1.24, neck: 0.6, torso: 0.92, hips: 0.92, shoulders: 0.79, upperArm: 0.83, foreArm: 0.83, hand: 0.92, thigh: 0.77, shin: 0.77, foot: 0.9, weight: -0.4, young: 1 },
+  baby: { height: 0.38, head: 1.68, neck: 0.54, torso: 0.94, hips: 1.06, shoulders: 0.94, upperArm: 0.74, foreArm: 0.73, hand: 0.79, thigh: 0.62, shin: 0.55, foot: 0.72, weight: 0.7, young: 1 },
+  toddler: { height: 0.5, head: 1.44, neck: 0.58, torso: 0.95, hips: 0.95, shoulders: 0.81, upperArm: 0.8, foreArm: 0.8, hand: 0.83, thigh: 0.66, shin: 0.64, foot: 0.88, weight: 0.35, young: 1 },
+  child: { height: 0.68, head: 1.145, neck: 0.6, torso: 0.92, hips: 0.92, shoulders: 0.79, upperArm: 0.83, foreArm: 0.83, hand: 0.92, thigh: 0.77, shin: 0.77, foot: 0.9, weight: -0.4, young: 1 },
   teen: { height: 0.93, head: 1.05, neck: 0.97, torso: 0.97, hips: 0.97, shoulders: 0.95, upperArm: 0.98, foreArm: 0.98, hand: 0.98, thigh: 1.0, shin: 1.0, foot: 0.98, weight: -0.15, young: 0.4 },
   youngAdult: ADULT,
   adult: ADULT,

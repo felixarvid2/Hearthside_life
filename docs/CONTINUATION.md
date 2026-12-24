@@ -201,6 +201,20 @@ Guidance and accessibility (UI) are part A, done elsewhere. This part:
 
 ## Modular characters (Quaternius)
 
+**Figure pass (2026-12-24): bodies, children, clothes and hair.**
+
+- Bodies: the two base bodies wear a share of the softer second build (`BodyPresetDef.shape`), heads are 1.13 times life size, and
+  standing figures put their feet under the hips with relaxed arms (`applyEaseLegs`, `applyEaseArms` in `stagePose.ts`).
+  Bind data is read before the body is attached to its figure; read afterwards it took the figure's heading with it.
+- Children: a face of their own (`child_head` in `stage_morph.py`, numbers in `authoring/characters/bodies/<id>/young.json`), round baby
+  cheeks (`face.ts`), and `BodyPresetDef.childProportions`, so girls' shoulders are not narrower than boys'. Seat and bed anchors in
+  `posture.ts` were measured again; do that after every change to a body or its proportions (`MEASURE=1`, see the comment there).
+- Clothes: necklines, sleeve heads, tank tops and vests follow the skin (`patterns/fitted.mjs`), prints run around the body, ten new outfit
+  presets, and new default outfits for toddlers, children and teens.
+- Order after changing a body key: body, face accessories and beards, garments, hair, hats, thumbnails, anchors (`tools/characters/README.md`).
+- Review: `dev/stages.html?cast=...` puts any people side by side.
+
+
 Settings > Character style > "Quaternius" is the default (listed first; Natural, Detailed and Classic remain options) and draws
 every life stage, baby to elder. Stored settings are migrated once (`SETTINGS_VERSION` 3, `migrateSettings`): an older save whose style
 was the old default of its day (`detailed`, none or `mpfb`) becomes `quaternius`; a saved `classic` stays, and a choice made at version 3 sticks.
@@ -342,21 +356,16 @@ No save data changes.
 - **Known gaps.**
   - Garments read tight: the body-shell method flattens most folds.
   - The hoodie hood is a simple measured roll; there is no hood up.
-  - Hair (2026-11-14): 56 of the 60 hairstyles are HairDeck hair cards (stylized locks; `tools/characters/README.md`
-    step 4, `tools/characters/hairdeck/`), 14 of the 16 beards are locks from `build_beard_cards.py`. Left as they were:
-    afro, buzz_cut, receding, top_knot and the two stubbles. HairDeck is trained on anime characters: box_braids, cornrows and locs_long came out as tails with braids, the "long"
-    styles end at the shoulder blades, ponytails keep side strands; better reference pictures or more seeds are the way to redo
-    one (`build.py cards <id>` after deleting its folder under `~/authoring-cache/hairdeck/out`). Where the result is
-    another style than the id says, the label and tags were changed instead (`tools/characters/hairdeck/choices.json`:
-    box_braids is "Pigtails with braids", waist_length "Extra long", ...); ids stay. Under a hat the hair lies down: each
-    HairDeck hairstyle has a `hat` shape key and the six crown hats have `flattensHair` (`hairHat.test.ts`,
-    `dev/shots/hair-new/hats-*.png`).
-  - The ponytail thumbnail is a front view, so the tail barely shows.
+  - Hair (2026-12-24): all 60 hairstyles and the six crown hats are modelled by `tools/characters/hair/` (`build.py`, `hats.py`; numpy
+    only, about 10 s for all). Labels and tags name the real style again (box braids, cornrows, locs). Under a hat the hair lies down:
+    each hairstyle has a `hat` shape key and the crown hats have `flattensHair` (`hairHat.test.ts`); a low brim over short curls
+    can hide all of the hair. 14 of the 16 beards are locks from `build_beard_cards.py`. The HairDeck sources stay in
+    `tools/characters/hairdeck/` and `authoring/characters/hair/` but nothing shipped uses them.
   - This style uses its own clothing and accessory catalog. Classic clothes and accessories do not carry over.
   - Stage proportions are bone scaling by eye (see Life stages) plus the `young` morph (2026-11-13: a child's soft body and
     face as one shape key on both bodies and on every garment, accessory and hairstyle), a child's skin texture
     (`BodyPresetDef.youngSkin`) and a narrower standing pose (`StageLook.stance`); see `tools/characters/README.md` step 1
-    (`stage_morph.py`, `apply_stage_morph.py`, `young_skin.py`). Still adult: the deep-set eyes and the clips themselves
+    (`stage_morph.py`, `apply_stage_morph.py`, `young_skin.py`). Still adult: the clips themselves
     (a child idles and walks like a grown-up, only narrower). A faint trace of the chest can show on a baby's or toddler's
     top close up. The keys (`young`, `build2`, `face2`) add about 66 MB to `public/assets/characters/modular` (a target with normals per
     part and key).

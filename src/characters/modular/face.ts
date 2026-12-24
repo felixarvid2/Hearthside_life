@@ -12,6 +12,8 @@ const landmarks = new Map([
 /** How far the `young` shape is applied at each stage (see stageProportions.ts). */
 const YOUTH: Partial<Record<LifeStage, number>> = { baby: 1, toddler: 1, child: 1, teen: 0.4 };
 
+const PLUMP: Partial<Record<LifeStage, number>> = { baby: 1, toddler: 0.6 };
+
 /** Relax the inward-sloping brows and lift the corners of the resting mouth. The
  * lashes share the brow primitive, so move the skin and hair with the same falloff.
  * Only positions are private here. Preserve the authored normals at UV seams and
@@ -37,6 +39,7 @@ export function softenFace(g: THREE.BufferGeometry, body: BodyPresetDef, materia
       * (1 - smoothstep(Math.abs(y - face.mouth), 0.004, 0.023));
     p.setY(i, y + front * (0.007 * browLift + 0.0019 * lid + 0.003 * smile));
   }
+  if (brow) trimBrows(p, face.eye, body.frame === 'a' ? 0.6 : 0.85);
   g.setAttribute('position', p);
 
   // The corrections above belong to the grown-up face. The `young` shape is authored against the
@@ -45,9 +48,41 @@ export function softenFace(g: THREE.BufferGeometry, body: BodyPresetDef, materia
   const grown = p.clone();
   return (stage) => {
     const keep = 1 - (YOUTH[stage] ?? 0);
-    for (let i = 0; i < p.count; i++) p.setY(i, source.getY(i) + (grown.getY(i) - source.getY(i)) * keep);
+    const plump = brow ? 0 : PLUMP[stage] ?? 0;
+    for (let i = 0; i < p.count; i++) {
+      const x = source.getX(i), y = source.getY(i), z = source.getZ(i);
+      // Baby cheeks: full, low and soft, on top of the child's face.
+      const cheek = plump && z > 0 ? plump * Math.exp(-(((Math.abs(x) - 0.047) / 0.02) ** 2) - ((y - face.mouth - 0.012) / 0.022) ** 2) : 0;
+      p.setXYZ(i, x + Math.sign(x) * 0.0045 * cheek, y + (grown.getY(i) - y) * keep, z + 0.004 * cheek);
+    }
     p.needsUpdate = true;
   };
+}
+
+/** The source brows are heavy bars. Draw them in towards their own middle line, and more so out along the tail. */
+function trimBrows(p: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, eye: number, keep: number): void {
+  const step = 0.004;
+  const lines = new Map<number, { lo: number; hi: number }>();
+  const hairs: number[] = [];
+  let far = 0;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    if (y < eye + 0.0145) continue;   // the lashes
+    hairs.push(i);
+    const x = p.getX(i), bin = Math.round(x / step);
+    far = Math.max(far, Math.abs(x));
+    const at = lines.get(bin);
+    if (at) { at.lo = Math.min(at.lo, y); at.hi = Math.max(at.hi, y); } else lines.set(bin, { lo: y, hi: y });
+  }
+  const middle = (bin: number): number | undefined => { const at = lines.get(bin); return at && (at.lo + at.hi) / 2; };
+  for (const i of hairs) {
+    const x = p.getX(i), t = x / step, bin = Math.floor(t);
+    const a = middle(bin) ?? middle(bin + 1), b = middle(bin + 1) ?? a;
+    if (a === undefined || b === undefined) continue;
+    const line = a + (b - a) * (t - bin);
+    const tail = THREE.MathUtils.smoothstep(Math.abs(x) / far, 0.55, 1);
+    p.setY(i, line + (p.getY(i) - line) * keep * (1 - 0.45 * tail));
+  }
 }
 
 /** HairDeck cards have lengthwise UVs and vertex colours. Break up broad flat locks

@@ -9,8 +9,9 @@ import { skirt, skirtSpec } from './skirt.mjs';
 import { setDye } from './dyes.mjs';
 import { shoes, shoeSpec, insideShoe } from './shoes.mjs';
 import { accessories, accessory } from './extras.mjs';
+import { Skin } from './fitted.mjs';
 import { hood } from './hood.mjs';
-import { shirt, shirtSpec } from './shirt.mjs';
+import { neckTop, shirt, shirtSpec } from './shirt.mjs';
 
 const root = 'public/assets/characters/modular/';
 const manifest = JSON.parse(fs.readFileSync(root + 'manifest.json'));
@@ -46,12 +47,17 @@ function covered(spec, f, region, x, y, z) {
     }
     if (region !== 'chest' && region !== 'belly' && region !== 'hips') return false;
     if (top.open && z > 0 && x < top.open * 500 + 40 + 58 * ramp(1240, 1470, y)) return false;
+    const low = top.hem + (top.onePiece ? -12 : 20);
+    // A close singlet needs no hidden skin near its edges.
+    if (!top.sleeveEnd && !top.outer && top.neck !== 'off') return y > low && y < (f ? 1290 : 1280);
     const inset = top.neck === 'off' ? 197 : top.neck === 'v' || top.neck === 'scoop' || top.neck === 'square' ? 155 : 69;
-    const collar = (f ? 1496 : 1559) - (z > -25 ? inset : 44);
-    if (top.neck === 'off') return y > top.hem + 20 && y < (f ? 1370 : 1385);
+    const collar = neckTop(f) - 15 - (z > -25 ? inset : 40);
+    if (top.neck === 'off') return y > low && y < (f ? 1370 : 1385);
+    // Beyond the widest neckline the shoulder is always under the cloth.
+    if (top.sleeveEnd && x > (f ? 100 : 116) && y > low) return true;
     const edge = top.sleeveEnd ? 145 : 94;
-    if (!top.sleeveEnd && y > top.hem + 20 && y < (f ? 1365 : 1395) && z > (f ? -12 : 66) && x > 64) return true;
-    return y > top.hem + 20 && y < collar + 38 * ramp(65, edge, x)
+    if (!top.sleeveEnd && y > low && y < (f ? 1312 : 1335) && z > (f ? -12 : 66) && x > 64) return true;
+    return y > low && y < collar + 38 * ramp(65, edge, x)
       && (top.sleeveEnd || y < 1285 || x < edge);
   }
   return false;
@@ -81,6 +87,10 @@ const requested = process.argv.slice(2);
 for (const body of manifest.bodies.filter(b => !b.base)) {
   const f = body.frame === 'b';
   const skin = (await io.read(root + body.file)).getRoot();
+  const shapes = ['base', 'weight', 'young', 'slim'].map((key) => {
+    const s = { f, weight: 0, young: 0, slim: 0, [key]: 1 };
+    return { ...s, skin: new Skin(skin, s) };
+  });
   for (const g of manifest.garments) {
     if (requested.length && !requested.includes(g.id) && !requested.includes(g.slot)) continue;
     const pants = g.slot === 'bottom' || g.slot === 'full' ? trouserSpec(g.id) : null;
@@ -107,8 +117,6 @@ for (const body of manifest.bodies.filter(b => !b.base)) {
     }
     const binds = new Set(doc.getRoot().listSkins().map(s => s.getInverseBindMatrices()));
     for (const attr of doc.getRoot().listAccessors()) if (!binds.has(attr)) attr.dispose();
-    const shapes = ['base', 'weight', 'young', 'slim'].map(key =>
-      ({ f, weight: 0, young: 0, slim: 0, [key]: 1 }));
     if (extra) {
       const parts = shapes.map(s => accessory(s,g.id));
       writePanels(doc, mesh, parts.map(p => p.main), material);

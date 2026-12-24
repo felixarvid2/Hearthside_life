@@ -18,7 +18,7 @@ function validMesh(mesh: SkinnedMesh, file: string) {
   const weights = geo.getAttribute('skinWeight');
   const joints = geo.getAttribute('skinIndex');
   expect(seam.itemSize, file).toBe(4);
-  expect(mesh.morphTargetDictionary, file).toEqual({ weight: 0, young: 1, build2: 2 });
+  expect(mesh.morphTargetDictionary, file).toMatchObject({ weight: 0, young: 1, build2: 2 });   // neckwear may follow face2 too
   for (const attr of [pos, normal, weights, joints, seam,
     ...geo.morphAttributes.position!, ...geo.morphAttributes.normal!]) {
     expect(attr.count, file).toBe(pos.count);
@@ -79,17 +79,17 @@ describe('fitted wardrobe', () => {
       material.onBeforeCompile(shader as never, null as never);
       const fit = shader.uniforms.uFit!.value;
       expect(fit.x).toBe(0);
-      expect(fit.w).toBe(0);
+      expect(fit.w).toBe(2);                                    // 2: a top is worn, 1: tucked in
       expect(fit.z).toBeLessThan(0.125);
       await change({ outer: 'puffer_vest', bottom: 'skirt_aline', shoes: 'knee_boots' });
       expect(fit.x).toBe(1);
       expect(fit.y).toBeGreaterThan(1.12);
       expect(fit.z).toBeGreaterThan(0.4);
-      expect(fit.w).toBe(1);
+      expect(fit.w).toBe(3);
       await change({ outer: 'parka' });
-      expect(fit.toArray()).toEqual([2, 0, 0, 0]);
+      expect(fit.toArray()).toEqual([2, 0, 0, 2]);
       await change({});
-      expect(fit.toArray()).toEqual([0, 0, 0, 0]);
+      expect(fit.toArray()).toEqual([0, 0, 0, 2]);
     } finally { character.dispose(); cache.dispose(); }
   });
 });

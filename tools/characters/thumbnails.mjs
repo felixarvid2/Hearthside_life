@@ -64,7 +64,7 @@ const jobs = [
     yaw: def.slot === 'earrings' ? 0.9 : def.id === 'backpack' ? 2.6 : def.slot === 'shoes' ? -0.52 : ['top', 'full', 'outer'].includes(def.slot) ? 0.19 : 0,
     isolate: fittedAccessories.has(def.id) || ['top', 'bottom', 'outer', 'full', 'shoes'].includes(def.slot),
     extra: def.category === 'accessory' ? { skin: 'e6c3a5', hair: '20140c' } : undefined })),
-  ...manifest.hairstyles.map((def) => ({ def, list: 'hairstyles', shot: 'face', yaw: (def.tags ?? []).includes('gathered') ? 2.4 : 0 })),
+  ...manifest.hairstyles.map((def) => ({ def, list: 'hairstyles', shot: 'face', yaw: (def.tags ?? []).includes('gathered') ? 2.4 : 0.35, extra: { t: '2' } })),
   // facial hair and accessories read better on a lighter skin with dark hair (beards and gold on the default tone vanish)
   ...(manifest.facialHair ?? []).map((def) => ({ def, list: 'facialHair', shot: 'face', yaw: 0.35, extra: { skin: 'e6c3a5', hair: '20140c' } })),
 ].filter(j => (!flag('wardrobe') || j.isolate) && (!only.length || only.includes(j.def.id)));

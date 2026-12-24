@@ -145,7 +145,15 @@ Quaternius CC0. Asset licences are recorded per part in the manifest and in `pub
    - Beard mode (`"beard": {mustache, soul, chin, jaw, cheeks, sideburns, neck, chin_w, cheek_h, spread, forward}`):
      roots are sampled by area on the face skin from `morphs.landmarks`. Weights and face/body morph keys are copied from
      the nearest body vertex. Output goes to `facial_hair/`.
-   - **Hairstyles from HairDeck (2026-11-14; 56 of the 60, the catalog's default way now).** GBH ribbons read as thin,
+   - **Modelled hairstyles and hats (2026-12-24; all 60 hairstyles and the six crown hats).** `tools/characters/hair/`
+     models hair directly on the shipped head, with numpy only (no Blender, no network):
+     `python3 tools/characters/hair/build.py [ids]` (all: about 10 s) and `python3 tools/characters/hair/hats.py [ids]`.
+     - `head.py` reads the body GLB and gives the scalp as a radius per direction; `kit.py` has the parts (scalp cap, combed
+       sheets, locks, tubes, braids, buns, puffs, fringes); `styles.py` has one short recipe per hairstyle id.
+     - Each file carries `hat` (hair above a hat's edge lies on the scalp), `young` and `face2`. In `young`, what hangs below
+       the chin is a third shorter: a child's shoulders sit right under it. Rebuild hair and hats after a body key changes.
+     - Then refresh the pictures: `node tools/characters/thumbnails.mjs --part <ids>`.
+   - **Hairstyles from HairDeck (2026-11-14; replaced by the modelled ones above, kept as an authoring option).** GBH ribbons read as thin,
      spiky strands. HairDeck (github.com/hyz317/HairDeck, Apache-2.0) makes stylized hair cards from one picture; we
      mesh and fit them ourselves. `tools/characters/hairdeck/`:
      1. `styles.json`: one prompt and a hair description per hairstyle id. `python3 tools/characters/hairdeck/refs.py`
@@ -249,6 +257,23 @@ geometry shared with its alternate build.
 Clothing thumbnails show the isolated garment in a square crop measured
 from its posed vertices. Hair, hats, eyewear, earrings and facial hair use
 a face shot. Gathered hairstyles and bags are seen from behind.
+
+Fit rules worth knowing (2026-12-24):
+
+- `patterns/fitted.mjs` measures the skin: `Skin.cast` (a ray in the plane across the arm) and `Skin.around` (a level radius
+  without the arms). Tank tops, strapless tops and close singlets are laid on it; `settleShoulders` lets every sleeve
+  head lie on the shoulder and turn with it; `keepOutside` pushes sunken cloth out of a child's chest.
+- Every design is cut twice, for the grown-up and for the child (`s.young`), and carries its own `young` key. Rebuild the
+  tops (`node tools/characters/patterns/build.mjs top outer full`, about 20 s) after the body's `young` key changes.
+- Prints are laid around the body and the arm in `fabric.ts` (`laid()`), so checks and flowers do not fan out.
+
+### Child faces
+
+`blender/stage_morph.py` (`child_head`) shapes the child's face from the numbers in
+`authoring/characters/bodies/<id>/young.json`: larger eyes, a short nose and chin, full cheeks, thin brows. The lids are
+smoothed but always rest on the eyeball. Bake with `apply_stage_morph.py --only body`, then the face accessories and beards
+(`--only <ids>`), then hair and hats. `young_skin.py` paints the child's skin texture. Review everything in
+`dev/stages.html?cast=child.b~bob_bangs~campus;adult.a~crew_cut~weekend` (stage.frame, hair, preset or `slot:id` parts joined by `+`).
 
 ### Catalogue compatibility
 

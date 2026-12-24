@@ -4,6 +4,7 @@
 // Query: pose=idle|walk|sit|lie|carry  t=<seconds into the clip>  cam=front|three|side|close  w=<px> h=<px>  frame=a|b  bodies=second
 // window.stagesReady = true when everything is drawn; window.stagesError holds a fatal error message.
 
+import { findPreset } from '../src/characters/modular/manifest';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AnimId } from '../src/core/anim';
@@ -37,6 +38,15 @@ const ALL: Member[] = [
 ];
 const ONLY = (q.get('only') ?? '').split(',').filter(Boolean);
 const FAMILY = ONLY.length ? ALL.filter((m) => ONLY.includes(m.stage) || ONLY.includes(m.stage + '.' + m.frame)) : ALL;
+// cast=child.b~bob_bangs~playtime;adult.a~crew_cut~top:henley+bottom:chinos replaces the family: stage.frame, hair, then a preset or parts
+const CAST = (q.get('cast') ?? '').split(';').filter(Boolean).map((c) => c.split('~'));
+if (CAST.length) {
+  const tones = ['#e8b894', '#8d5a3a', '#c98f68', '#f0cdb0', '#5e3a26'], hairs = ['#8a5a34', '#1f1712', '#c79a5b', '#3a2418', '#a5512b'];
+  FAMILY.splice(0, FAMILY.length, ...CAST.map(([who], i) => {
+    const [stage, frame] = who!.split('.');
+    return { stage, frame, skin: tones[i % 5], hair: stage === 'elder' ? '#c9c9c9' : hairs[i % 5] } as Member;
+  }));
+}
 // only=child,adult.b keeps some; sp=<metres> spacing; cup=<metres> camera above the close-up's centre; hair=<id>|none; yaw=<radians>; level=1 lines the heads up; still=1 stops the child motion
 const SPACING = Number(q.get('sp')) || 1.0;
 const CUP = q.has('cup') ? Number(q.get('cup')) : 0.2, HAIR = q.get('hair'), YAW = Number(q.get('yaw')) || 0, LEVEL = q.has('level'), STILL = q.has('still');
@@ -91,6 +101,16 @@ async function main(): Promise<void> {
       if (second) app.modular = { ...deriveModularLook(app, mf, undefined, m.stage), bodyId: second.id };
     }
     if (HAIR) { app.modular ??= deriveModularLook(app, runtime.manifest, undefined, m.stage); (app.modular as { hairId: string | null }).hairId = HAIR === 'none' ? null : HAIR; }
+    const cast = CAST[FAMILY.indexOf(m)];
+    if (cast) {
+      const look = deriveModularLook(app, runtime.manifest, undefined, m.stage);
+      const [, hair, clothes] = cast;
+      if (hair) look.hairId = hair === 'none' ? null : hair;
+      const preset = clothes && findPreset(runtime.manifest, clothes);
+      if (preset) { look.outfits.everyday = { ...preset.outfit }; look.colors.garments = structuredClone(preset.colors ?? {}); }
+      else if (clothes) look.outfits.everyday = Object.fromEntries(clothes.split(/[+ ]/).map((c) => c.split(':')));
+      app.modular = look;
+    }
     const v = new ModularCharacterView(runtime, clips, app, {} as never, m.stage);
     v.root.traverse((o) => { o.castShadow = true; });
     scene.add(v.root);

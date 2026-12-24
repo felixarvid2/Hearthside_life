@@ -349,7 +349,18 @@
      "young": 0.35
     }
    ],
-   "skin": "bodies/ubc_female_skin_soft.jpg"
+   "skin": "bodies/ubc_female_skin_soft.jpg",
+   "childProportions": {
+    "head": 1.13,
+    "neck": 0.92,
+    "torso": 0.96,
+    "hips": 0.98,
+    "shoulders": 1.2,
+    "upperArm": 0.94,
+    "foreArm": 0.95,
+    "hand": 0.9,
+    "foot": 0.92
+   }
   },
   {
    "id": "ubc_male_lean",
@@ -625,7 +636,18 @@
     "hand": 0.89,
     "foot": 0.91
    },
-   "skin": "bodies/ubc_female_skin_soft.jpg"
+   "skin": "bodies/ubc_female_skin_soft.jpg",
+   "childProportions": {
+    "head": 1.15,
+    "neck": 0.9,
+    "torso": 0.95,
+    "hips": 0.95,
+    "shoulders": 1.16,
+    "upperArm": 0.92,
+    "foreArm": 0.94,
+    "hand": 0.89,
+    "foot": 0.91
+   }
   }
  ],
  "garments": [
@@ -1523,7 +1545,7 @@
      "materials": [
       "M_Beanie"
      ],
-     "default": "#2f2f33",
+     "default": "#c94f4f",
      "palette": [
       "#2f2f33",
       "#c94f4f",
@@ -1534,8 +1556,8 @@
      ]
     }
    ],
-   "source": "authoring/characters/accessories/beanie/params.json",
-   "license": "CC0 1.0 - Hearthside original (procedural model, in Blender, fitted to Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/hats.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "tags": [
     "warm"
    ],
@@ -1690,7 +1712,7 @@
      "materials": [
       "M_Beret"
      ],
-     "default": "#2f2f33",
+     "default": "#c94f4f",
      "palette": [
       "#2f2f33",
       "#c94f4f",
@@ -1701,8 +1723,8 @@
      ]
     }
    ],
-   "source": "authoring/characters/accessories/beret/params.json",
-   "license": "CC0 1.0 - Hearthside original (procedural model, in Blender, fitted to Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/hats.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "tags": [
     "formal"
    ],
@@ -1756,7 +1778,8 @@
    "followsMorphs": [
     "weight",
     "young",
-    "build2"
+    "build2",
+    "face2"
    ]
   },
   {
@@ -1781,7 +1804,7 @@
      "materials": [
       "M_BucketHat"
      ],
-     "default": "#2f2f33",
+     "default": "#5c8a5a",
      "palette": [
       "#2f2f33",
       "#c94f4f",
@@ -1792,8 +1815,8 @@
      ]
     }
    ],
-   "source": "authoring/characters/accessories/bucket_hat/params.json",
-   "license": "CC0 1.0 - Hearthside original (procedural model, in Blender, fitted to Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/hats.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "tags": [
     "summer"
    ],
@@ -1826,7 +1849,7 @@
      "materials": [
       "M_CapBaseball"
      ],
-     "default": "#2f2f33",
+     "default": "#3f6fa8",
      "palette": [
       "#2f2f33",
       "#c94f4f",
@@ -1842,7 +1865,7 @@
      "materials": [
       "M_CapBaseballDetail"
      ],
-     "default": "#2f2f33",
+     "default": "#3f6fa8",
      "palette": [
       "#2f2f33",
       "#c94f4f",
@@ -1853,8 +1876,8 @@
      ]
     }
    ],
-   "source": "authoring/characters/accessories/cap_baseball/params.json",
-   "license": "CC0 1.0 - Hearthside original (procedural model, in Blender, fitted to Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/hats.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "tags": [
     "cap"
    ],
@@ -2273,8 +2296,8 @@
      ]
     }
    ],
-   "source": "authoring/characters/accessories/fedora/params.json",
-   "license": "CC0 1.0 - Hearthside original (procedural model, in Blender, fitted to Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/hats.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "tags": [
     "formal"
    ],
@@ -2697,7 +2720,8 @@
    "followsMorphs": [
     "weight",
     "young",
-    "build2"
+    "build2",
+    "face2"
    ]
   },
   {
@@ -2794,8 +2818,8 @@
      ]
     }
    ],
-   "source": "authoring/characters/accessories/sun_hat/params.json",
-   "license": "CC0 1.0 - Hearthside original (procedural model, in Blender, fitted to Quaternius CC0 bodies)",
+   "source": "tools/characters/hair/hats.py",
+   "license": "Hearthside original (modelled by tools/characters/hair on Quaternius CC0 bodies)",
    "tags": [
     "summer"
    ],
@@ -2969,7 +2993,8 @@
    "followsMorphs": [
     "weight",
     "young",
-    "build2"
+    "build2",
+    "face2"
    ]
   },
   {
@@ -10408,6 +10433,9 @@
    "followsMorphs": [
     "young",
     "face2"
+   ],
+   "tags": [
+    "gathered"
    ]
   },
   {
@@ -10449,7 +10477,7 @@
   },
   {
    "id": "curly_medium",
-   "label": "Tousled curls",
+   "label": "Medium curls",
    "files": {
     "ubc_male": "hair/curly_medium__ubc_male.glb",
     "ubc_female": "hair/curly_medium__ubc_female.glb",
@@ -10854,7 +10882,7 @@
   },
   {
    "id": "box_braids",
-   "label": "Pigtails with braids",
+   "label": "Box braids",
    "files": {
     "ubc_male": "hair/box_braids__ubc_male.glb",
     "ubc_female": "hair/box_braids__ubc_female.glb",
@@ -10880,7 +10908,7 @@
     "textureBytes": 0
    },
    "tags": [
-    "gathered",
+    "long",
     "braid"
    ],
    "thumbnail": "thumbs/box_braids.webp",
@@ -10891,7 +10919,7 @@
   },
   {
    "id": "braided_ponytail",
-   "label": "Braided bun",
+   "label": "Braided ponytail",
    "files": {
     "ubc_male": "hair/braided_ponytail__ubc_male.glb",
     "ubc_female": "hair/braided_ponytail__ubc_female.glb",
@@ -10918,8 +10946,7 @@
    },
    "tags": [
     "gathered",
-    "braid",
-    "bun"
+    "braid"
    ],
    "thumbnail": "thumbs/braided_ponytail.webp",
    "followsMorphs": [
@@ -11003,7 +11030,7 @@
   },
   {
    "id": "cornrows",
-   "label": "Braided pigtails",
+   "label": "Cornrows",
    "files": {
     "ubc_male": "hair/cornrows__ubc_male.glb",
     "ubc_female": "hair/cornrows__ubc_female.glb",
@@ -11040,7 +11067,7 @@
   },
   {
    "id": "crew_cut",
-   "label": "Neat crop",
+   "label": "Crew cut",
    "files": {
     "ubc_male": "hair/crew_cut__ubc_male.glb",
     "ubc_female": "hair/crew_cut__ubc_female.glb",
@@ -11076,7 +11103,7 @@
   },
   {
    "id": "curly_bob",
-   "label": "Flipped bob",
+   "label": "Curly bob",
    "files": {
     "ubc_male": "hair/curly_bob__ubc_male.glb",
     "ubc_female": "hair/curly_bob__ubc_female.glb",
@@ -11103,7 +11130,7 @@
    },
    "tags": [
     "medium",
-    "wavy"
+    "curly"
    ],
    "thumbnail": "thumbs/curly_bob.webp",
    "followsMorphs": [
@@ -11113,7 +11140,7 @@
   },
   {
    "id": "curly_short",
-   "label": "Messy spikes",
+   "label": "Short curls",
    "files": {
     "ubc_male": "hair/curly_short__ubc_male.glb",
     "ubc_female": "hair/curly_short__ubc_female.glb",
@@ -11139,7 +11166,8 @@
     "textureBytes": 0
    },
    "tags": [
-    "short"
+    "short",
+    "curly"
    ],
    "thumbnail": "thumbs/curly_short.webp",
    "followsMorphs": [
@@ -11186,7 +11214,7 @@
   },
   {
    "id": "dreads_short",
-   "label": "Short pigtails",
+   "label": "Short locs",
    "files": {
     "ubc_male": "hair/dreads_short__ubc_male.glb",
     "ubc_female": "hair/dreads_short__ubc_female.glb",
@@ -11212,7 +11240,8 @@
     "textureBytes": 0
    },
    "tags": [
-    "gathered"
+    "short",
+    "curly"
    ],
    "thumbnail": "thumbs/dreads_short.webp",
    "followsMorphs": [
@@ -11330,7 +11359,7 @@
   },
   {
    "id": "layered_medium",
-   "label": "Layered bob",
+   "label": "Medium layers",
    "files": {
     "ubc_male": "hair/layered_medium__ubc_male.glb",
     "ubc_female": "hair/layered_medium__ubc_female.glb",
@@ -11366,7 +11395,7 @@
   },
   {
    "id": "locs_long",
-   "label": "High pigtails",
+   "label": "Long locs",
    "files": {
     "ubc_male": "hair/locs_long__ubc_male.glb",
     "ubc_female": "hair/locs_long__ubc_female.glb",
@@ -11392,7 +11421,7 @@
     "textureBytes": 0
    },
    "tags": [
-    "gathered"
+    "long"
    ],
    "thumbnail": "thumbs/locs_long.webp",
    "followsMorphs": [
@@ -11657,7 +11686,7 @@
   },
   {
    "id": "low_bun",
-   "label": "Low tie",
+   "label": "Low bun",
    "files": {
     "ubc_male": "hair/low_bun__ubc_male.glb",
     "ubc_female": "hair/low_bun__ubc_female.glb",
@@ -11683,7 +11712,8 @@
     "textureBytes": 0
    },
    "tags": [
-    "gathered"
+    "gathered",
+    "bun"
    ],
    "thumbnail": "thumbs/low_bun.webp",
    "followsMorphs": [
@@ -12127,7 +12157,7 @@
   },
   {
    "id": "slick_back",
-   "label": "Tousled crop",
+   "label": "Slicked back",
    "files": {
     "ubc_male": "hair/slick_back__ubc_male.glb",
     "ubc_female": "hair/slick_back__ubc_female.glb",
@@ -12274,7 +12304,7 @@
   },
   {
    "id": "twists_short",
-   "label": "Mini buns",
+   "label": "Short twists",
    "files": {
     "ubc_male": "hair/twists_short__ubc_male.glb",
     "ubc_female": "hair/twists_short__ubc_female.glb",
@@ -12300,8 +12330,8 @@
     "textureBytes": 0
    },
    "tags": [
-    "gathered",
-    "bun"
+    "short",
+    "curly"
    ],
    "thumbnail": "thumbs/twists_short.webp",
    "followsMorphs": [
@@ -13327,6 +13357,266 @@
      "main": "#8d533d"
     }
    }
+  },
+  {
+   "id": "studio",
+   "label": "Studio",
+   "stages": [
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "turtleneck",
+    "outer": "blazer",
+    "bottom": "trousers_high",
+    "shoes": "loafers"
+   },
+   "colors": {
+    "turtleneck": {
+     "main": "#efe6d6"
+    },
+    "blazer": {
+     "main": "#6a4a3a"
+    },
+    "trousers_high": {
+     "main": "#3a3f4b"
+    },
+    "loafers": {
+     "main": "#4a2f22"
+    }
+   }
+  },
+  {
+   "id": "harvest",
+   "label": "Harvest",
+   "stages": [
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "henley",
+    "outer": "shacket",
+    "bottom": "jeans_straight",
+    "shoes": "work_boots"
+   },
+   "colors": {
+    "henley": {
+     "main": "#e9dcc3"
+    },
+    "shacket": {
+     "main": "#8a3f35"
+    },
+    "jeans_straight": {
+     "main": "#3c5a80"
+    },
+    "work_boots": {
+     "main": "#7a5232"
+    }
+   }
+  },
+  {
+   "id": "bookshop",
+   "label": "Bookshop",
+   "stages": [
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "tshirt_crew",
+    "outer": "cardigan",
+    "bottom": "chinos",
+    "shoes": "oxfords"
+   },
+   "colors": {
+    "tshirt_crew": {
+     "main": "#f2efe6"
+    },
+    "cardigan": {
+     "main": "#5f7a63"
+    },
+    "chinos": {
+     "main": "#a98c66"
+    },
+    "oxfords": {
+     "main": "#5a3826"
+    }
+   }
+  },
+  {
+   "id": "garden",
+   "label": "Garden path",
+   "stages": [
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "full": "dress_wrap",
+    "shoes": "ballet_flats"
+   },
+   "colors": {
+    "dress_wrap": {
+     "main": "#3f7d78"
+    },
+    "ballet_flats": {
+     "main": "#e8d2b4"
+    }
+   }
+  },
+  {
+   "id": "evening",
+   "label": "Evening in",
+   "stages": [
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "sweater_v",
+    "bottom": "trousers_straight",
+    "shoes": "chelsea_boots"
+   },
+   "colors": {
+    "sweater_v": {
+     "main": "#7a3f52"
+    },
+    "trousers_straight": {
+     "main": "#2f2f33"
+    },
+    "chelsea_boots": {
+     "main": "#4a3025"
+    }
+   }
+  },
+  {
+   "id": "weekend",
+   "label": "Weekend",
+   "stages": [
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "tee_v",
+    "bottom": "jeans_slim",
+    "shoes": "sneakers_high"
+   },
+   "colors": {
+    "tee_v": {
+     "main": "#d98a5b"
+    },
+    "jeans_slim": {
+     "main": "#35507a"
+    },
+    "sneakers_high": {
+     "main": "#f0ece2"
+    }
+   }
+  },
+  {
+   "id": "seaside",
+   "label": "Seaside",
+   "stages": [
+    "child",
+    "teen",
+    "youngAdult",
+    "adult",
+    "elder"
+   ],
+   "outfit": {
+    "top": "tee_long",
+    "outer": "raincoat",
+    "bottom": "jeans_straight",
+    "shoes": "rain_boots"
+   },
+   "colors": {
+    "tee_long": {
+     "main": "#35507a"
+    },
+    "raincoat": {
+     "main": "#e3b23c"
+    },
+    "jeans_straight": {
+     "main": "#41618c"
+    },
+    "rain_boots": {
+     "main": "#3f6f6b"
+    }
+   }
+  },
+  {
+   "id": "treehouse",
+   "label": "Tree house",
+   "stages": [
+    "toddler",
+    "child"
+   ],
+   "outfit": {
+    "top": "longsleeve_scoop",
+    "bottom": "trousers_straight",
+    "shoes": "sneakers_high"
+   },
+   "colors": {
+    "longsleeve_scoop": {
+     "main": "#c9573f"
+    },
+    "trousers_straight": {
+     "main": "#6f7f4f"
+    },
+    "sneakers_high": {
+     "main": "#f0ece2"
+    }
+   }
+  },
+  {
+   "id": "daisy",
+   "label": "Daisy chain",
+   "stages": [
+    "toddler",
+    "child"
+   ],
+   "outfit": {
+    "full": "sundress",
+    "shoes": "sandals"
+   },
+   "colors": {
+    "sundress": {
+     "main": "#e2a23f"
+    },
+    "sandals": {
+     "main": "#7a5232"
+    }
+   }
+  },
+  {
+   "id": "firefly",
+   "label": "Firefly",
+   "stages": [
+    "toddler",
+    "child"
+   ],
+   "outfit": {
+    "top": "hoodie_pullover",
+    "bottom": "joggers",
+    "shoes": "sneakers_low"
+   },
+   "colors": {
+    "hoodie_pullover": {
+     "main": "#e0a03c"
+    },
+    "joggers": {
+     "main": "#3a4a63"
+    },
+    "sneakers_low": {
+     "main": "#d96954"
+    }
+   }
   }
  ],
  "facialHair": [
@@ -13402,12 +13692,12 @@
    ],
    "thumbnail": "thumbs/beard_full.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "chin_length",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13442,12 +13732,12 @@
    ],
    "thumbnail": "thumbs/goatee.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "chin_length",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13482,11 +13772,11 @@
    ],
    "thumbnail": "thumbs/mustache_handlebar.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13522,12 +13812,12 @@
    ],
    "thumbnail": "thumbs/beard_long.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "chin_length",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13562,12 +13852,12 @@
    ],
    "thumbnail": "thumbs/anchor_beard.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "chin_length",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13602,12 +13892,12 @@
    ],
    "thumbnail": "thumbs/beard_short.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "chin_length",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13642,12 +13932,12 @@
    ],
    "thumbnail": "thumbs/chin_strap.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "chin_length",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13682,12 +13972,12 @@
    ],
    "thumbnail": "thumbs/circle_beard.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "chin_length",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13722,11 +14012,11 @@
    ],
    "thumbnail": "thumbs/mustache.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13761,11 +14051,11 @@
    ],
    "thumbnail": "thumbs/mustache_chevron.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13800,12 +14090,12 @@
    ],
    "thumbnail": "thumbs/mutton_chops.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "chin_length",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13840,10 +14130,10 @@
    ],
    "thumbnail": "thumbs/sideburns.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13878,12 +14168,12 @@
    ],
    "thumbnail": "thumbs/soul_patch.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "chin_length",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   },
   {
@@ -13958,12 +14248,12 @@
    ],
    "thumbnail": "thumbs/van_dyke.webp",
    "followsMorphs": [
-    "young",
-    "face2",
     "jaw_width",
     "chin_length",
     "mouth_width",
-    "weight"
+    "weight",
+    "young",
+    "face2"
    ]
   }
  ]

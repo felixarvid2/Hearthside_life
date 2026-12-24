@@ -85,10 +85,10 @@ describe('young morph', () => {
     await c.apply(look({ bodyId }), 'everyday', 'adult');
     const adult = skinMap(c);
     expect(adult).not.toBeNull();
-    expect(asked).toEqual([]);                               // grown-ups never fetch it
+    expect(asked).toEqual([`mem://${def.skin}`]);            // grown-ups never fetch the child's
     await c.apply(look({ bodyId }), 'everyday', 'toddler');
     await new Promise((r) => setTimeout(r, 0));
-    expect(asked).toEqual([`mem://${def.youngSkin}`]);
+    expect(asked).toEqual([`mem://${def.skin}`, `mem://${def.youngSkin}`]);
     const drawn = skinMap(c)!;
     expect(drawn).not.toBe(adult);
     expect(drawn.flipY).toBe(adult!.flipY);                  // laid out like the body's own map

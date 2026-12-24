@@ -159,7 +159,7 @@ def sheet(mesh, head, P, shade=0.70, drop=0.006, cols=None, rows=None, end=0.93)
     mesh.grid(Q, N, uv, np.full(Q.shape[:2], shade))
 
 
-def cap(mesh, head, h=0.0022, line=None, shade=0.7, az=(-180, 180), cols=49, rows=9, bump=None, top=90, soft=0.0014):
+def cap(mesh, head, h=0.0022, line=None, shade=0.86, az=(-180, 180), cols=49, rows=9, bump=None, top=90, soft=0.0014):
     """The scalp painted in the hair's colour, inside the hairline."""
     a = np.linspace(az[0], az[1], cols); lo = line(a) if line else hairline(a)
     t = np.linspace(0, 1, rows) ** 0.8

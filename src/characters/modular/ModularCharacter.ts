@@ -685,7 +685,7 @@ export class ModularCharacter {
     const tucked = skirt || waist > 1.12 || this.garments.has('waist');
     body.coatHem.value = coat?.meshes[0]?.geometry.boundingBox?.min.y ?? 2;
     const shaft = this.garments.get('shoes')?.meshes[0]?.geometry.boundingBox?.max.y ?? 0;
-    body.garmentFit.set(outer ? (sleeves ? 2 : 1) : 0, waist, shaft, tucked ? 1 : 0);
+    body.garmentFit.set(outer ? (sleeves ? 2 : 1) : 0, waist, shaft, (tucked ? 1 : 0) + (this.garments.has('top') || this.garments.has('full') ? 2 : 0));
     const dress = (this.garments.get('full')?.def as GarmentDef | undefined)?.tags?.includes('dress');
     const thick = skirt || dress;
     body.armRoom = (outer ? 0.092 : thick ? 0.074 : 0) + Math.max(0, this.look.morphs.weight ?? 0) * 0.053;
@@ -852,6 +852,7 @@ export class ModularCharacter {
     });
     const youth = { value: 0 }, lining = new THREE.Vector4(0, 0, 0, 0);
     const baseLayer = new THREE.Vector4(0, 0, 0, 0);
+    const garmentFit = new THREE.Vector4();
     for (const { mat } of skin) {
       // The shipped GLBs omit metallicFactor, which glTF defaults to solid metal.
       const surface = mat as THREE.MeshStandardMaterial;
@@ -859,7 +860,7 @@ export class ModularCharacter {
       surface.roughness = 0.78;
       surface.normalScale?.multiplyScalar(0.32);
       patchSkin(mat);
-      lineShirt(mat, def, youth, lining, baseLayer);
+      lineShirt(mat, def, youth, lining, baseLayer, garmentFit);
     }
     const eyes: BodyInstance['eyes'] = [];
     if (def.iris) {
@@ -874,25 +875,19 @@ export class ModularCharacter {
     }
     const brows: THREE.Material[] = [];
     for (const name of def.browMaterials ?? []) for (const c of cloned.values()) if (c.name === name) brows.push(c);
-    this.root.add(scene);
-    scene.updateMatrixWorld(true);
-    const head = bones.get('Head');
-    const headY = head ? head.getWorldPosition(new THREE.Vector3()).y : def.height - 0.2;
-    // bind data first: the cradle arms are aimed from it, and the stage proportions change the bones afterwards
-    // The rotation is kept as its Euler angles, not as a quaternion: the views turn a figure by `root.rotation.y` alone, and a
-    // quaternion read back for a figure facing the back half of the circle comes out as x = z = pi with y mirrored. A body
-    // built while its person faced that way then turned the wrong way along z for good (sat through chair backs, walked
-    // backwards up and down the screen).
-    const saved = { p: this.root.position.clone(), r: this.root.rotation.clone(), s: this.root.scale.clone() };
-    this.root.position.set(0, 0, 0); this.root.rotation.set(0, 0, 0); this.root.scale.setScalar(1);
+    // Bind data first, while the scene has no parent: the directions are in model space, whichever way the person already faces,
+    // and the stage proportions change the bones afterwards.
     const cradleBind = bindBones(scene, CRADLE_PAIRS);
     const legBind = bindBones(scene, EASE_LEG_PAIRS);
     const calfBind = bindBones(scene, { calf_l: 'foot_l', calf_r: 'foot_r' });
-    this.root.position.copy(saved.p); this.root.rotation.copy(saved.r); this.root.scale.copy(saved.s);
+    const head = bones.get('Head');
+    const headY = head ? head.getWorldPosition(new THREE.Vector3()).y : def.height - 0.2;
+    this.root.add(scene);
+    scene.updateMatrixWorld(true);
     const pelvis = bones.get('pelvis');
     this.body = {
       def, rig: this.manifest.rigs.find((r) => r.id === def.rig) as RigProfile, url, scene, bones, inverses, regions, meshes, skeletons,
-      materials: [...cloned.values()], skin, eyes, brows, masked, youth, lining, baseLayer, garmentFit: new THREE.Vector4(), coatHem: { value: 2 }, armRoom: 0,
+      materials: [...cloned.values()], skin, eyes, brows, masked, youth, lining, baseLayer, garmentFit, coatHem: { value: 2 }, armRoom: 0,
       youngSkin: { pending: new Set(), adult: new Map(skin.map((x) => [x.mat, (x.mat as THREE.MeshStandardMaterial).map ?? null])), maps: new Map() }, crownAboveHead: Math.max(0.1, def.height - headY),
       stageRig: new StageRig(bones, def.height), cradleBind, calfBind, legBind, pelvisLength: pelvis ? pelvis.position.length() : 0,
     };
@@ -906,7 +901,7 @@ export class ModularCharacter {
   private applyStage(body: BodyInstance): void {
     body.youth.value = proportionsFor(this.stage).young;
     for (const m of body.masked) m.shapeFace?.(this.stage);
-    this.fit = body.stageRig.apply(this.stage, body.def.proportions);
+    this.fit = body.stageRig.apply(this.stage, (proportionsFor(this.stage).young >= 0.75 && body.def.childProportions) || body.def.proportions);
     this.root.scale.setScalar(this.fit.rootScale);
     body.crownAboveHead = this.fit.crownAboveHead;
     // clips authored for another hip height get their position tracks scaled for this body and stage (cached per source clip and ratio)

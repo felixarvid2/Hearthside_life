@@ -35,7 +35,7 @@ KEY = "young"
 
 DEFAULTS = {
     # master switches (a key may be body only or face only) and how much of each relaxation is kept (0..1)
-    "body": 1.0, "face": 1.0, "relax": 1.0, "bust": 1.0, "seat": 1.0,
+    "body": 1.0, "face": 1.0, "relax": 1.0, "bust": 1.0, "seat": 1.0, "collar": 1.0,
     # relaxation: iterations of the masked Laplacian (rate 0.5); `chest` runs on top of `body` for the chest front only
     "body_iters": 36, "low_iters": 120, "chest_iters": 160, "chest_rate": 1.0, "seat_rate": 0.6, "head_rate": 0.0, "bust_core": 0.065, "bust_radius": 0.13, "neck_rate": 1.0,
     # soft layer put back along the normal after relaxing, metres per region (blended by skin weights, smoothed)
@@ -76,7 +76,7 @@ def plateau(d, r0, r1):
 
 
 # A child's face: every number is a size relative to the adult's, or metres. See child_head().
-CHILD = {"low": 170, "seam": 400, "spread": 0.026, "awake": 0.0025, "eye": 1.34, "eye_tall": 1.12, "eye_apart": 0.0, "eye_down": 0.004, "nose": 0.62, "nose_up": 0.0, "nose_in": 0.0,
+CHILD = {"low": 170, "seam": 400, "bags": 30, "spread": 0.026, "awake": 0.0025, "eye": 1.34, "eye_tall": 1.12, "eye_apart": 0.0, "eye_down": 0.004, "nose": 0.62, "nose_up": 0.0, "nose_in": 0.0,
          "mouth": 0.84, "mouth_up": 0.0, "smile": 0.0035, "shorten": 0.2, "wide": 0.08, "cheek": 0.006, "chin": 0.5, "forehead": 0.004,
          "brow_up": 0.004, "brow_thick": 0.6, "brow_len": 0.86, "brow_tilt": 0.0025, "lash_wing": 0.4, "ear": 0.86}
 
@@ -178,6 +178,27 @@ def child_head(K, co, is_skin, is_eye, is_brow, weld, first, relax_step, face_w,
     for _ in range(K["seam"]):
         Q = Q + np.where(free[:, None], relax_step(Q), 0.0)
     out[is_skin] = (base + Q[weld])[is_skin]
+    # an adult's eye sockets still show as bags once the eyes have grown: let the skin run smoothly from the lids to the cheek
+    edges = np.nonzero(rim & is_skin)[0]; d = np.min(np.linalg.norm(co[:, None] - co[edges][None], axis=2), axis=1)
+    skin_i = np.nonzero(is_skin)[0]
+    level = smoothstep(eye_z - 0.002, eye_z - 0.008, co[:, 2]); near = np.min([np.linalg.norm(co - np.array(c), axis=1) for c in eye_c], axis=0)
+    soft = (is_skin * smoothstep(0.0012, 0.0055, d) * smoothstep(0.045, 0.030, near) * level)[first]; Q = out[first]
+    balls = []
+    for c, sx in ((eye_c[0], 1), (eye_c[1], -1)):
+        ball = out[is_eye & (sx * (co[:, 0] - H0[0]) > 0)]; A = np.c_[2 * ball, np.ones(len(ball))]
+        fit = np.linalg.lstsq(A, (ball ** 2).sum(1), rcond=None)[0]; R = float(np.sqrt(fit[3] + (fit[:3] ** 2).sum()))
+        reachable = np.linalg.norm(Q - fit[:3], axis=1); balls.append((fit[:3], R, np.where(reachable < R + 0.012, R + 0.0016, 0.0)))
+        print("BALL", fit[:3].round(4), round(R, 4), "spread", round(float(np.abs(np.linalg.norm(ball - fit[:3], axis=1) - R).max()), 4), flush=True)
+    for _ in range(K["bags"]):
+        Q = Q + (0.7 * soft)[:, None] * relax_step(Q)
+        for ce, R, least in balls:   # a lid lies on its eyeball
+            v = Q - ce; h = np.linalg.norm(v, axis=1); sunk = (soft > 0) & (h < least) & (v[:, 1] < 0.004)
+            Q[sunk] = ce + v[sunk] * (least[sunk] / h[sunk])[:, None]
+    gave = Q[weld] - out
+    out[is_skin] = Q[weld][is_skin]
+    for i in np.nonzero(lash)[0]:   # the lower lashes stay on their lid
+        dd = np.linalg.norm(co[skin_i] - co[i], axis=1); j = np.argsort(dd)[:4]; ww = 1 / (dd[j] + 5e-4)
+        out[i] += (gave[skin_i[j]] * ww[:, None]).sum(0) / ww.sum()
     for c, sx in ((eye_c[0], 1), (eye_c[1], -1)):
         mine = (sx * (co[:, 0] - H0[0]) > 0)
         ge = centre(np.array(c)) + np.array([sx * K["eye_apart"], 0.0, 0.0])
@@ -305,6 +326,9 @@ def build(body, arm, spec):
     # glutes likewise, from behind
     back = smoothstep(0.02, 0.08, P[:, 1] - H0[1])
     seat = np.where(Wskin, (Rw["hips"] + 0.6 * (Rw["thigh_l"] + Rw["thigh_r"])) * back, 0.0)
+    # the collarbones and the notch between them: a child's thin neck would pull them into a dark ledge
+    dz = P[:, 2] - (nk[2] - 0.030); collar = np.where(Wskin, smoothstep(-0.085, -0.045, dz) * smoothstep(0.050, 0.015, dz) * smoothstep(0.15, 0.10, np.abs(P[:, 0] - H0[0])) * smoothstep(nk[1] + 0.02, nk[1] - 0.02, P[:, 1]), 0.0)
+    P2 = P2 + spec["collar"] * (relax(P2, np.clip(collar, 0, 1), spec["chest_iters"]) - P2)
     Q = P2 + spec["seat"] * (relax(P2, np.clip(seat * spec["seat_rate"], 0, 1), spec["chest_iters"] // 3) - P2)
     D = Q - P
 

@@ -54,7 +54,8 @@ describe('modular view for every life stage', () => {
 
   it('draws the stage at its own size and follows a stage change', async () => {
     const v = await view('adult');
-    expect(v.root.scale.x).toBe(1);
+    const adultScale = v.root.scale.x;
+    expect(adultScale).toBeCloseTo(1, 1);
     expect(v.hasOwnBody).toBe(true);
     const adultTop = v.headTop(new THREE.Vector3()).y;
     v.setAppearance(app, 'child');
@@ -68,7 +69,7 @@ describe('modular view for every life stage', () => {
     expect(childTop / adultTop).toBeLessThan(0.78);
     v.setAppearance(app, 'adult');
     while (v.busy) await new Promise((r) => setTimeout(r, 5));
-    expect(v.root.scale.x).toBe(1);
+    expect(v.root.scale.x).toBe(adultScale);
     v.dispose();
   });
 
