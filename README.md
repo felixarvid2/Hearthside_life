@@ -23,7 +23,7 @@ Hearthside Life is an original single-player life simulation for the browser. Th
 
 Download **Hearthside Life 0.3.0** from [Releases](https://github.com/felixarvid2/Hearthside_life/releases/latest):
 
-- **Android** – install `hearthside-life-0.3.0.apk` (allow installs from unknown sources).
+- **Android** – install `hearthside-life-0.3.0.apk` (allow installs from unknown sources). Version 0.1.0 or 0.2.0 has to be uninstalled first, which deletes its saved games.
 - **Linux** – install `hearthside-life_0.3.0_amd64.deb`.
 - **Browser** – run the development build with the commands under *Development*.
 

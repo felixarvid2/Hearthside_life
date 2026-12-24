@@ -576,6 +576,15 @@ No save data changes.
 only; git, curl and rm are blocked, so a supervising session commits its work. Task prompts live in `dev/ds-tasks/`
 (`01-finish-m2-m5.md` is the remaining Milestone 2-5 work; progress in `dev/ds-tasks/01-progress.md`, logs are gitignored).
 
+## Android signing
+
+- From 0.3.0 the APK is signed with a new key, alias `hearthside`, SHA-256 `9F:FD:49:A3:14:96:46:BA:...:6A:AE:33:D8`. The key for 0.1.0 and 0.2.0
+  was lost with its container, so those versions cannot be updated in place.
+- The user keeps `hearthside-release-2.jks` and its password file. Containers are temporary: ask for both files before a release,
+  put them outside the repository and point the gitignored `android/keystore.properties` at them (`android/app/build.gradle`).
+- Known issue: "Download a backup of this world" uses a browser download, which the Android WebView does not handle
+  (no download listener in `MainActivity`), so saves probably cannot be exported from the app. Not tested on a device.
+
 ## Working conventions
 
 - TokenEconomizer (https://github.com/microsoft/TokenEconomizer, Apache-2.0) is enabled for this repository in
