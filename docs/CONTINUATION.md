@@ -585,6 +585,9 @@ only; git, curl and rm are blocked, so a supervising session commits its work. T
 - Files (world backup, appearance preset, household template, diagnostic file) go through `src/ui/kit/saveFile.ts`: a browser download, or in the
   app the system's document picker (`SaveFilePlugin.java`), because the Android WebView ignores download links. Up to 0.2.0 the
   app said "Backup downloaded" without saving anything.
+- Checked in an Android 9 emulator (no KVM: `ANDROID_I_WANT_MY_TCG=yes`, `-accel off`; Android 11 restarts in a loop there): a 3 MB file is
+  written byte for byte, closing the picker saves nothing, a longer file is replaced cleanly, and the file can be picked for import.
+  The calls went through `saveTextFile` in the app's page; that image's WebView (66) is too old to run the game itself.
 
 ## Working conventions
 
