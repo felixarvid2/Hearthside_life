@@ -7,15 +7,7 @@ import type { Game } from '../../game/Game';
 import { button, modal } from '../kit/components';
 import { h } from '../kit/dom';
 import { icon } from '../kit/icons';
-
-function download(filename: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const a = h('a', { attrs: { href: url, download: filename } });
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
+import { saveTextFile } from '../kit/saveFile';
 
 /** The diagnostic file for the faults seen so far (the world is included when it can still be exported). */
 export function diagnosticText(game: Game, note?: string): string {
@@ -58,10 +50,10 @@ export function showCrashDialog(game: Game, info: CrashInfo): Promise<void> {
       },
     });
     const exportBtn = button({
-      label: 'Export diagnostic file', variant: 'secondary', onClick: () => {
+      label: 'Export diagnostic file', variant: 'secondary', onClick: async () => {
         try {
-          download(`hearthside-diagnostic-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`, diagnosticText(game));
-          status.textContent = 'Diagnostic file saved to your downloads. It holds the error details and your world.';
+          const saved = await saveTextFile(`hearthside-diagnostic-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`, diagnosticText(game));
+          if (saved) status.textContent = 'Diagnostic file saved. It holds the error details and your world.';
         } catch (e) { status.textContent = `Could not create the file: ${e instanceof Error ? e.message : String(e)}`; }
       },
     });

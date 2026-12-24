@@ -9,7 +9,8 @@ import { button, confirmDialog, modal } from '../kit/components';
 import { toggleSwitch } from '../kit/controls';
 import { h } from '../kit/dom';
 import type { CreatorContext } from './context';
-import { actionSheet, downloadText, pickTextFile, reportDialog, slug } from './widgets';
+import { actionSheet, pickTextFile, reportDialog, slug } from './widgets';
+import { saveTextFile } from '../kit/saveFile';
 
 const LOCK_HINTS: Record<LockCategory, string> = {
   identity: 'Names, pronouns, voice, walk, romance and bio.',
@@ -24,13 +25,22 @@ const LOCK_HINTS: Record<LockCategory, string> = {
 // Appearance presets and household templates
 // ---------------------------------------------------------------------------------------------
 
-export function saveAppearance(ctx: CreatorContext): void {
+/** Saves a file and reports how it went. */
+async function save(ctx: CreatorContext, name: string, text: string, done: string): Promise<void> {
+  try {
+    if (await saveTextFile(name, text)) ctx.status(done, 'success');
+  } catch (e) {
+    ctx.sound('error');
+    ctx.status(`Could not save ${name}: ${e instanceof Error ? e.message : 'the file could not be written.'}`, 'warning');
+  }
+}
+
+export async function saveAppearance(ctx: CreatorContext): Promise<void> {
   const s = ctx.session;
   const json = s.exportMemberAppearance(s.currentIndex, { includeOutfits: true });
   if (!json) { ctx.status('Nobody is selected.', 'warning'); return; }
   const name = memberName(s.current, s.currentIndex);
-  downloadText(`${slug(name, 'person')}-appearance.json`, json);
-  ctx.status(`Saved ${name}'s appearance preset as a file.`, 'success');
+  await save(ctx, `${slug(name, 'person')}-appearance.json`, json, `Saved ${name}'s appearance preset as a file.`);
 }
 
 export async function loadAppearance(ctx: CreatorContext): Promise<void> {
@@ -51,10 +61,9 @@ export async function loadAppearance(ctx: CreatorContext): Promise<void> {
   } else ctx.status(`Applied ${file.name} to ${who}. Undo restores the previous look.`, 'success');
 }
 
-export function saveHousehold(ctx: CreatorContext): void {
+export async function saveHousehold(ctx: CreatorContext): Promise<void> {
   const d = ctx.session.finalDraft();
-  downloadText(`${slug(d.name, 'household')}-household.json`, exportHouseholdTemplate(d));
-  ctx.status(`Saved the ${d.name} household template as a file.`, 'success');
+  await save(ctx, `${slug(d.name, 'household')}-household.json`, exportHouseholdTemplate(d), `Saved the ${d.name} household template as a file.`);
 }
 
 export async function loadHousehold(ctx: CreatorContext): Promise<void> {

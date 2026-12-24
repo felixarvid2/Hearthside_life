@@ -582,8 +582,9 @@ only; git, curl and rm are blocked, so a supervising session commits its work. T
   was lost with its container, so those versions cannot be updated in place.
 - The user keeps `hearthside-release-2.jks` and its password file. Containers are temporary: ask for both files before a release,
   put them outside the repository and point the gitignored `android/keystore.properties` at them (`android/app/build.gradle`).
-- Known issue: "Download a backup of this world" uses a browser download, which the Android WebView does not handle
-  (no download listener in `MainActivity`), so saves probably cannot be exported from the app. Not tested on a device.
+- Files (world backup, appearance preset, household template, diagnostic file) go through `src/ui/kit/saveFile.ts`: a browser download, or in the
+  app the system's document picker (`SaveFilePlugin.java`), because the Android WebView ignores download links. Up to 0.2.0 the
+  app said "Backup downloaded" without saving anything.
 
 ## Working conventions
 

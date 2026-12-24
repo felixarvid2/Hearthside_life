@@ -8,6 +8,7 @@ import { icon } from '../kit/icons';
 import { spinner } from '../kit/controls';
 import { exportFileName, formatGameTime, formatMoney, relativeTime } from '../hud/format';
 import type { Shell } from '../hud/shell';
+import { saveTextFile } from '../kit/saveFile';
 import { busyOverlay, errorDialog, reportDialog } from './common';
 
 const MANUAL = ['slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5'];
@@ -184,24 +185,19 @@ export async function openLoadDialog(sh: Shell, opts: { fromMenu: boolean }): Pr
 // Export / import
 // ---------------------------------------------------------------------------------------------
 
-export function exportWorldFile(sh: Shell): void {
+export async function exportWorldFile(sh: Shell): Promise<void> {
   const { api } = sh;
   const json = api.exportWorld();
   const st = api.state();
   if (!json || !st) { toast('No game is running, so there is nothing to download.', 'warning'); sh.sound('error'); return; }
   const name = exportFileName(activeHousehold(st)?.name ?? 'world', st.clock.minutes);
   try {
-    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    const a = h('a', { attrs: { href: url, download: name }, style: { display: 'none' } });
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    if (!(await saveTextFile(name, json))) return;
     sh.sound('confirm');
-    toast(`Backup downloaded: ${name}`, 'success');
+    toast(`Backup saved: ${name}`, 'success');
   } catch (err) {
     sh.sound('error');
-    void errorDialog({ title: 'Download failed', message: err instanceof Error ? err.message : 'The file could not be created.' });
+    void errorDialog({ title: 'Backup not saved', message: err instanceof Error ? err.message : 'The file could not be created.' });
   }
 }
 
