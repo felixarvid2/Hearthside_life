@@ -148,6 +148,78 @@ export function applyStance(bones: Map<string, THREE.Bone>, amount: number, armR
 }
 
 // ---------------------------------------------------------------------------------------------
+// Standing at ease
+// ---------------------------------------------------------------------------------------------
+
+/** Bones the easy stance turns, with the child that gives each its direction. */
+export const EASE_LEG_PAIRS: Record<string, string> = { thigh_l: 'calf_l', calf_l: 'foot_l', foot_l: 'ball_l', thigh_r: 'calf_r', calf_r: 'foot_r', foot_r: 'ball_r' };
+/** Clips that only move the upper body: the legs may stand at ease under them. */
+export const EASE_CLIPS: ReadonlySet<string> = new Set(['Idle_Loop', 'Idle_Talking_Loop', 'Idle_TalkingPhone_Loop', 'Idle_FoldArms_Loop', 'Idle_No_Loop', 'Yes', 'Consume']);
+
+const _hip = new THREE.Vector3(), _knee = new THREE.Vector3(), _ankle = new THREE.Vector3(), _dir = new THREE.Vector3();
+const _pos = new THREE.Matrix4();
+/** Position of a bone in model space (the bones' local transforms, scales included, up to the root joint). */
+function modelPoint(bone: THREE.Object3D, out: THREE.Vector3): THREE.Vector3 {
+  _pos.identity();
+  for (let o: THREE.Object3D | null = bone; o && (o as THREE.Bone).isBone; o = o.parent) { o.updateMatrix(); _pos.premultiply(o.matrix); }
+  return out.setFromMatrixPosition(_pos);
+}
+
+/**
+ * Stands the figure at ease: the shared idle clips crouch in a wide fighting stance, so the legs are put under the hips with two-bone
+ * IK, nearly straight, the soles flat where the bind pose has them, and the pelvis rises to match. `ankle` is the left ankle of the
+ * standing bind pose in model space (StageFit.ankle). The pelvis bone's position is moved: the caller restores it before the next clip sample.
+ */
+export function applyEaseLegs(bones: Map<string, THREE.Bone>, bind: Map<string, BindBone>, ankle: THREE.Vector3, weight: number): void {
+  const pelvis = bones.get('pelvis'), root = pelvis?.parent;
+  if (weight <= 0 || !pelvis || !root) return;
+  const legs = (['l', 'r'] as const).map((side) => ({ side, sx: side === 'l' ? 1 : -1, thigh: bones.get(`thigh_${side}`), calf: bones.get(`calf_${side}`), foot: bones.get(`foot_${side}`) }));
+  if (legs.some((x) => !x.thigh || !x.calf || !x.foot)) return;
+  const target = (sx: number, out: THREE.Vector3) => out.set(sx * ankle.x * 0.8, ankle.y, ankle.z + sx * 0.012);
+  let rise = Infinity, back = 0;
+  const len = legs.map(({ sx, thigh, calf, foot }) => {
+    modelPoint(thigh!, _hip); modelPoint(calf!, _knee); modelPoint(foot!, _ankle);
+    const l1 = _hip.distanceTo(_knee), l2 = _knee.distanceTo(_ankle);
+    target(sx, _ankle);
+    back += (_ankle.z - _hip.z) / 2;
+    const reach = (l1 + l2) * 0.995, dx = _hip.x - _ankle.x;
+    rise = Math.min(rise, _ankle.y + Math.sqrt(Math.max(0, reach * reach - dx * dx)) - _hip.y);
+    return [l1, l2] as const;
+  });
+  // up onto straight legs, and the hips over the feet (the crouch holds them behind)
+  _dir.set(0, rise, back * 0.9).multiplyScalar(weight).applyQuaternion(modelQuat(root).invert());
+  pelvis.position.add(_dir);
+  legs.forEach(({ side, sx, thigh, calf, foot }, i) => {
+    const [l1, l2] = len[i]!;
+    modelPoint(thigh!, _hip); target(sx, _ankle);
+    const to = _ankle.clone().sub(_hip), d = Math.min(to.length(), (l1 + l2) * 0.9995);
+    to.normalize();
+    // the knee: along the leg, and out toward the front (a little outward) by what the triangle needs
+    const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    const pole = new THREE.Vector3(sx * 0.15, 0, 1); pole.addScaledVector(to, -pole.dot(to)).normalize();
+    _knee.copy(_hip).addScaledVector(to, a).addScaledVector(pole, h);
+    const bt = bind.get(`thigh_${side}`), bc = bind.get(`calf_${side}`), bf = bind.get(`foot_${side}`);
+    if (bt) aimBone(thigh!, bt, _dir.copy(_knee).sub(_hip), 0, weight);
+    if (bc) aimBone(calf!, bc, _dir.copy(_ankle).sub(_knee), 0, weight);
+    if (bf) aimBone(foot!, bf, _dir.copy(bf.axis).applyAxisAngle(Y_UP, sx * 0.13), 0, weight);
+  });
+}
+const Y_UP = new THREE.Vector3(0, 1, 0);
+
+/** Lets the arms hang at the sides, a little off the body (`room` more for skirts and coats), elbows soft; `weight` keeps some of the clip's breathing. */
+export function applyEaseArms(bones: Map<string, THREE.Bone>, bind: Map<string, BindBone>, out: number, weight: number): void {
+  if (weight <= 0) return;
+  for (const [side, sx] of [['l', 1], ['r', -1]] as const) {
+    const steps: Array<[string, THREE.Vector3]> = [
+      [`upperarm_${side}`, new THREE.Vector3(sx * out, -1, -0.05)],
+      [`lowerarm_${side}`, new THREE.Vector3(sx * (out * 0.45), -1, 0.2)],
+      [`hand_${side}`, new THREE.Vector3(sx * (out * 0.1 - 0.05), -1, 0.16)],
+    ];
+    for (const [name, dir] of steps) { const b = bones.get(name), bb = bind.get(name); if (b && bb) aimBone(b, bb, dir, 0, weight); }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // A child's own movement
 // ---------------------------------------------------------------------------------------------
 

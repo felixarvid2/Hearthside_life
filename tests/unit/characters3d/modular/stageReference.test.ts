@@ -8,6 +8,8 @@
 //   13 years      152.8      14.6            36.8                 74.6
 // and the usual drawing canon for the height in heads (about 4 for a baby, 5 at two to four years, 6 to 6.5 at seven to nine,
 // 7.5 to 8 grown up). Our stages are 0.69 m (baby), 0.9 m (toddler) and 1.23 m (child), so those rows apply.
+// The figures are drawn with heads 1.13 times life size at every stage (BodyPresetDef.proportions), so the canon's heads are divided
+// by that; everything else is compared with the figures' own grown-up.
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { ModularCharacter } from '../../../../src/characters/modular/ModularCharacter';
@@ -15,6 +17,7 @@ import type { LifeStage } from '../../../../src/core/types';
 import { loadClips, look, realManifest, testCache } from './helpers';
 
 const m = realManifest();
+const BIG_HEAD = 1.13;
 
 async function measure(bodyId: string, stage: LifeStage) {
   const c = new ModularCharacter(testCache(), m, await loadClips());
@@ -40,8 +43,9 @@ async function measure(bodyId: string, stage: LifeStage) {
 }
 
 describe.each(['ubc_male', 'ubc_female'])('%s: child proportions follow the reference', (bodyId) => {
-  it('height in heads: baby about 4, toddler about 5, child about 6', async () => {
+  it('height in heads: baby about 4, toddler about 5, child about 6 life-size heads', async () => {
     const baby = await measure(bodyId, 'baby'), toddler = await measure(bodyId, 'toddler'), child = await measure(bodyId, 'child'), adult = await measure(bodyId, 'adult');
+    for (const s of [baby, toddler, child, adult]) s.heads *= BIG_HEAD;
     expect(baby.heads).toBeGreaterThan(3.8); expect(baby.heads).toBeLessThan(4.5);
     expect(toddler.heads).toBeGreaterThan(4.5); expect(toddler.heads).toBeLessThan(5.2);
     expect(child.heads).toBeGreaterThan(5.8); expect(child.heads).toBeLessThan(6.6);

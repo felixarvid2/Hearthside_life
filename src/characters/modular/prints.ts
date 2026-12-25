@@ -50,9 +50,9 @@ export const prints: Record<string, string> = {
     cloth = mix(cloth,gold,inside(abs(yCut-0.671)-0.005));
     cloth = mix(cloth,ink,inside(1.055-yCut));`,
   citrus_dress: `
-    vec2 p = vec2(vCut.x+vCut.z*0.49,yCut)*7.0;
-    p.x += 0.5*mod(floor(p.y),2.0);
-    p = fract(p)-0.5;
+    vec3 grove = laid(7.0);
+    grove.x += 0.5*mod(floor(grove.y),2.0);
+    vec2 p = (fract(grove.xy)-0.5)*vec2(grove.z,1.0);
     float fruit = length((p+vec2(0.0,0.04))*vec2(0.91,1.14));
     float leaf = length(vec2(p.x+p.y-0.266,(p.x-p.y+0.09)*2.7));
     cloth = mix(cloth,gold,inside(fruit-0.197));
@@ -60,10 +60,10 @@ export const prints: Record<string, string> = {
     cloth = mix(cloth,ink,inside(abs(yCut-1.131)-0.042));
     cloth = mix(cloth,cream,inside(abs(abs(yCut-1.131)-0.03)-0.005));`,
   star_pyjamas: `
-    vec2 p = vec2(vCut.x+vCut.z*0.43,yCut)*7.0;
-    p.x += 0.5*mod(floor(p.y),2.0);
-    vec3 silk = mod(floor(p.x)+floor(p.y),2.0)<1.0 ? gold : cream;
-    p = fract(p)-0.5;
+    vec3 sky = laid(7.0);
+    sky.x += 0.5*mod(floor(sky.y),2.0);
+    vec3 silk = mod(floor(sky.x)+floor(sky.y),2.0)<1.0 ? gold : cream;
+    vec2 p = (fract(sky.xy)-0.5)*vec2(sky.z,1.0);
     float star = pow(abs(p.x),0.55)+pow(abs(p.y),0.55);
     cloth = mix(cloth,silk,inside(star-0.41));
     cloth = mix(cloth,ink,inside(min(yCut-0.203,0.634-xCut)));

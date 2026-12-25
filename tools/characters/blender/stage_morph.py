@@ -35,7 +35,7 @@ KEY = "young"
 
 DEFAULTS = {
     # master switches (a key may be body only or face only) and how much of each relaxation is kept (0..1)
-    "body": 1.0, "face": 1.0, "relax": 1.0, "bust": 1.0, "seat": 1.0,
+    "body": 1.0, "face": 1.0, "relax": 1.0, "bust": 1.0, "seat": 1.0, "collar": 1.0,
     # relaxation: iterations of the masked Laplacian (rate 0.5); `chest` runs on top of `body` for the chest front only
     "body_iters": 36, "low_iters": 120, "chest_iters": 160, "chest_rate": 1.0, "seat_rate": 0.6, "head_rate": 0.0, "bust_core": 0.065, "bust_radius": 0.13, "neck_rate": 1.0,
     # soft layer put back along the normal after relaxing, metres per region (blended by skin weights, smoothed)
@@ -49,6 +49,14 @@ DEFAULTS = {
     "cheek": 0.007, "cheek_radius": 0.04,
     "mouth_narrow": 0.06, "mouth_radius": 0.034,
     "forehead": 0.004, "forehead_radius": 0.055,
+    # a small child's face on top (0 leaves these out): flatter nose bridge (metres), smaller ears held closer, a rounder
+    # lower face at mouth height (share of the width), and the whole face set lower on the skull (metres)
+    "bridge": 0.0, "ear_scale": 1.0, "ear_in": 0.0, "round": 0.0, "face_drop": 0.0, "lid_open": 0.0,
+    # relaxing the face's own skin (iterations; 0 = off): the folds beside the mouth, the eye sockets and the cheekbones go,
+    # the lids, lips, nostrils and ears keep their edges
+    "face_smooth": 0,
+    # a wider, rounder head (share of the width), and shorter outer lashes (share of the wing that stays)
+    "head_wide": 0.0, "lash_wing": 1.0,
 }
 
 
@@ -65,6 +73,149 @@ def falloff(d, r):
 def plateau(d, r0, r1):
     """1 inside r0, smoothly to 0 at r1."""
     return falloff(np.clip(d - r0, 0.0, None), r1 - r0)
+
+
+# A child's face: every number is a size relative to the adult's, or metres. See child_head().
+CHILD = {"low": 170, "seam": 400, "bags": 30, "spread": 0.026, "awake": 0.0025, "eye": 1.34, "eye_tall": 1.12, "eye_apart": 0.0, "eye_down": 0.004, "nose": 0.62, "nose_up": 0.0, "nose_in": 0.0,
+         "mouth": 0.84, "mouth_up": 0.0, "smile": 0.0035, "shorten": 0.2, "wide": 0.08, "cheek": 0.006, "chin": 0.5, "forehead": 0.004,
+         "brow_up": 0.004, "brow_thick": 0.6, "brow_len": 0.86, "brow_tilt": 0.0025, "lash_wing": 0.4, "ear": 0.86}
+
+
+def child_head(K, co, is_skin, is_eye, is_brow, weld, first, relax_step, face_w, ear, H0, eye_c, nose, mouth, menton, rim):
+    """The displacement of the head's vertices that makes it a child's.
+
+    Pushing an adult's features about leaves pouches where the push fades out. So the face is taken apart instead: a smooth base
+    head without any features (a shrink-free low pass of the skin), reshaped as a whole (wide, short lower face, full cheeks,
+    small chin), and on it the eyes with their lids, the nose tip and the mouth, each moved and scaled as one piece and set
+    flush with the base around it.
+    """
+    P = co[first]; eye_z = (eye_c[0][2] + eye_c[1][2]) / 2
+    front = smoothstep(H0[1] + 0.03, H0[1] - 0.03, P[:, 1])
+    rate = np.where(is_skin[first], face_w * (1 - ear) * front * smoothstep(eye_z + 0.075, eye_z + 0.035, P[:, 2]), 0.0)
+    B = P.copy()
+    for _ in range(K["low"]):
+        B += (0.6 * rate)[:, None] * relax_step(B)
+        B -= (0.615 * rate)[:, None] * relax_step(B)
+
+    def shape(q):
+        """The whole head's new form."""
+        o = q.copy()
+        fy = smoothstep(H0[1] + 0.045, H0[1] - 0.03, q[:, 1])
+        ax = np.abs(q[:, 0] - H0[0]); sx = np.sign(q[:, 0] - H0[0])
+        below = np.clip(eye_z - 0.006 - q[:, 2], 0, None)
+        t = np.clip((mouth[2] + 0.004 - q[:, 2]) / (mouth[2] + 0.004 - menton[2]), 0, 1.4)
+        o[:, 2] += K["shorten"] * below * fy
+        o[:, 0] += (q[:, 0] - H0[0]) * K["wide"] * smoothstep(menton[2] - 0.02, mouth[2] + 0.012, q[:, 2])
+        # cheeks: full and low, at the height between nose and mouth
+        c = falloff(np.linalg.norm(np.stack([(ax - 0.044), (q[:, 2] - mouth[2] - 0.012)], 1), axis=1), 0.045) * fy
+        o[:, 0] += sx * K["cheek"] * 0.7 * c; o[:, 1] -= K["cheek"] * c
+        # chin: rounder and further back
+        o[:, 1] += 0.012 * K["chin"] * t * falloff(ax, 0.05) * fy
+        o[:, 1] -= K["forehead"] * falloff(np.linalg.norm(np.stack([ax * 0.7, q[:, 2] - eye_z - 0.062], 1), axis=1), 0.06) * fy
+        o[:, 2] -= K["eye_down"] * smoothstep(eye_z + 0.07, eye_z + 0.02, q[:, 2]) * (0.35 + 0.65 * smoothstep(menton[2] - 0.02, eye_z - 0.01, q[:, 2])) * fy * smoothstep(menton[2] - 0.05, menton[2], q[:, 2])
+        return o
+
+    base = shape(B)[weld]
+    base[~is_skin] = shape(co[~is_skin])
+    out = base.copy(); core = np.zeros(len(co))
+
+    def piece(c, core, outer, metric, move, edge=None):
+        """Lays `move` (the feature as one piece) over the base: whole inside `core`, faded out at `outer`, flush in depth."""
+        d = np.linalg.norm((co - c) * metric, axis=1)
+        if edge is not None:            # measured from the feature's own open edge
+            d = np.min(np.linalg.norm(co[:, None] - co[edge][None], axis=2), axis=1)
+        w = 1 - smoothstep(core, outer, d)
+        w = w * (co[:, 1] < c[1] + 0.045)
+        T = move(co)
+        ring = np.nonzero(is_skin & (d > core) & (d < outer) & (co[:, 1] < c[1] + 0.03))[0]
+        T = T + np.array([0.0, float(np.mean(base[ring, 1] - T[ring, 1])) if len(ring) else 0.0, 0.0])
+        return w, T
+
+    def centre(c):
+        return shape(np.array([c], dtype=float))[0]
+
+    # nose first, then mouth, then eyes: later pieces win where they touch
+    cn = nose + np.array([0.0, 0.012, 0.002]); gn = centre(cn) + np.array([0.0, 0.0, K["nose_up"]])
+    w, T = piece(cn, 0.017, 0.03, np.array([0.95, 0.6, 1.0]), lambda q: gn + (q - cn) * K["nose"])
+    T[:, 1] += K["nose_in"]
+    w = np.where(is_skin, w, 0.0); core = np.maximum(core, w); w = w[:, None]; out = out * (1 - w) + T * w
+    cm = np.array([H0[0], mouth[1] + 0.008, mouth[2]]); gm = centre(cm) + np.array([0.0, 0.0, K["mouth_up"]])
+
+    def lips(q):
+        r = gm + (q - cm) * K["mouth"]
+        b = np.clip(np.abs(q[:, 0] - H0[0]) / 0.026, 0, 1.3) ** 2
+        r[:, 2] += K["smile"] * b; r[:, 1] += 0.0015 * b
+        return r
+    w, T = piece(cm, 0.02, 0.032, np.array([0.5, 0.4, 1.15]), lips)
+    w = np.where(is_skin, w, 0.0); core = np.maximum(core, w); w = w[:, None]; out = out * (1 - w) + T * w
+    lash = ~is_skin & ~is_eye & ~is_brow
+    for c, sx in ((eye_c[0], 1), (eye_c[1], -1)):
+        c = np.array(c); ge = centre(c) + np.array([sx * K["eye_apart"], 0.0, 0.0])
+
+        def lids(q, c=c, ge=ge):
+            r = (q - c) * K["eye"]
+            r[:, 2] *= K["eye_tall"]
+            # wide awake: the upper lid stands higher over the iris, the lower one a hair lower
+            up = q[:, 2] - c[2]; mid = falloff(np.abs(q[:, 0] - c[0]), 0.02)
+            r[:, 2] += K["awake"] * mid * np.clip(up / 0.007, 0, 1)
+            return ge + r
+        w, T = piece(c, 0.005, 0.019, np.ones(3), lids, np.nonzero(rim & (np.linalg.norm(co - c, axis=1) < 0.03))[0])
+        mine = (sx * (co[:, 0] - H0[0]) > 0)
+        shift = float((T - lids(co))[0, 1])
+        out[is_eye & mine] = (ge + (co - c) * K["eye"])[is_eye & mine] + np.array([0.0, shift, 0.0])
+        lw = lash & mine
+        T2 = T.copy()
+        over = np.clip(sx * (co[:, 0] - c[0]) - 0.013, 0, None)
+        T2[:, 0] -= sx * over * K["eye"] * (1 - K["lash_wing"]); T2[:, 2] -= over * 0.4
+        out[lw] = T2[lw]
+        w = np.where(is_skin & mine, w, 0.0); core = np.maximum(core, w); w = w[:, None]; out = out * (1 - w) + T * w
+    # between the pieces the skin gives way evenly: the pieces' displacement from the base spreads harmonically and dies out
+    # `spread` metres away, so nothing folds where a feature grew
+    rigid = is_skin & (core > 0.97)
+    held = np.nonzero(rigid)[0]; reach = np.min(np.linalg.norm(co[:, None] - co[held][None], axis=2), axis=1)
+    free = (is_skin & ~rigid & (reach < K["spread"]))[first]
+    Q = np.where(rigid[:, None], out - base, 0.0)[first]
+    for _ in range(K["seam"]):
+        Q = Q + np.where(free[:, None], relax_step(Q), 0.0)
+    out[is_skin] = (base + Q[weld])[is_skin]
+    # an adult's eye sockets still show as bags once the eyes have grown: let the skin run smoothly from the lids to the cheek
+    edges = np.nonzero(rim & is_skin)[0]; d = np.min(np.linalg.norm(co[:, None] - co[edges][None], axis=2), axis=1)
+    skin_i = np.nonzero(is_skin)[0]
+    level = smoothstep(eye_z - 0.002, eye_z - 0.008, co[:, 2]); near = np.min([np.linalg.norm(co - np.array(c), axis=1) for c in eye_c], axis=0)
+    soft = (is_skin * smoothstep(0.0012, 0.0055, d) * smoothstep(0.045, 0.030, near) * level)[first]; Q = out[first]
+    balls = []
+    for c, sx in ((eye_c[0], 1), (eye_c[1], -1)):
+        ball = out[is_eye & (sx * (co[:, 0] - H0[0]) > 0)]; A = np.c_[2 * ball, np.ones(len(ball))]
+        fit = np.linalg.lstsq(A, (ball ** 2).sum(1), rcond=None)[0]; R = float(np.sqrt(fit[3] + (fit[:3] ** 2).sum()))
+        reachable = np.linalg.norm(Q - fit[:3], axis=1); balls.append((fit[:3], R, np.where(reachable < R + 0.012, R + 0.0016, 0.0)))
+        print("BALL", fit[:3].round(4), round(R, 4), "spread", round(float(np.abs(np.linalg.norm(ball - fit[:3], axis=1) - R).max()), 4), flush=True)
+    for _ in range(K["bags"]):
+        Q = Q + (0.7 * soft)[:, None] * relax_step(Q)
+        for ce, R, least in balls:   # a lid lies on its eyeball
+            v = Q - ce; h = np.linalg.norm(v, axis=1); sunk = (soft > 0) & (h < least) & (v[:, 1] < 0.004)
+            Q[sunk] = ce + v[sunk] * (least[sunk] / h[sunk])[:, None]
+    gave = Q[weld] - out
+    out[is_skin] = Q[weld][is_skin]
+    for i in np.nonzero(lash)[0]:   # the lower lashes stay on their lid
+        dd = np.linalg.norm(co[skin_i] - co[i], axis=1); j = np.argsort(dd)[:4]; ww = 1 / (dd[j] + 5e-4)
+        out[i] += (gave[skin_i[j]] * ww[:, None]).sum(0) / ww.sum()
+    for c, sx in ((eye_c[0], 1), (eye_c[1], -1)):
+        mine = (sx * (co[:, 0] - H0[0]) > 0)
+        ge = centre(np.array(c)) + np.array([sx * K["eye_apart"], 0.0, 0.0])
+        # the brow: as one piece, thinner and shorter, a level arch above the new eye, lying on the base
+        b = np.nonzero(is_brow & mine)[0]
+        if len(b):
+            x = co[b, 0]; z = co[b, 2]; mid = (x.min() + x.max()) / 2; half = (x.max() - x.min()) / 2
+            u = (x - mid) / half; line = np.polyval(np.polyfit(u, z, 4), u)
+            nx = ge[0] + (x - mid) * K["brow_len"] * K["eye"] * 0.92 + sx * 0.001
+            nz = ge[2] + 0.0195 * K["eye"] + K["brow_up"] + (z - line) * K["brow_thick"] - 0.0035 * u * u - K["brow_tilt"] * np.clip(-sx * u, 0, 1) ** 1.5
+            S = out[is_skin & (co[:, 1] < H0[1])]
+            # depth from the base skin nearest in front view, keeping the brow's own thickness
+            for k, i in enumerate(b):
+                dd = (S[:, 0] - nx[k]) ** 2 + (S[:, 2] - nz[k]) ** 2
+                j = np.argsort(dd)[:6]; ww = 1 / (dd[j] + 2e-6)
+                out[i] = (nx[k], float((S[j, 1] * ww).sum() / ww.sum()) - 0.0022, nz[k])
+    return out - co
 
 
 def build(body, arm, spec):
@@ -175,6 +326,9 @@ def build(body, arm, spec):
     # glutes likewise, from behind
     back = smoothstep(0.02, 0.08, P[:, 1] - H0[1])
     seat = np.where(Wskin, (Rw["hips"] + 0.6 * (Rw["thigh_l"] + Rw["thigh_r"])) * back, 0.0)
+    # the collarbones and the notch between them: a child's thin neck would pull them into a dark ledge
+    dz = P[:, 2] - (nk[2] - 0.030); collar = np.where(Wskin, smoothstep(-0.085, -0.045, dz) * smoothstep(0.050, 0.015, dz) * smoothstep(0.15, 0.10, np.abs(P[:, 0] - H0[0])) * smoothstep(nk[1] + 0.02, nk[1] - 0.02, P[:, 1]), 0.0)
+    P2 = P2 + spec["collar"] * (relax(P2, np.clip(collar, 0, 1), spec["chest_iters"]) - P2)
     Q = P2 + spec["seat"] * (relax(P2, np.clip(seat * spec["seat_rate"], 0, 1), spec["chest_iters"] // 3) - P2)
     D = Q - P
 
@@ -187,6 +341,7 @@ def build(body, arm, spec):
     D += Nw * (pad * Wskin)[:, None]
     D *= spec["body"]
 
+    child = spec.get("child")
     # back to every vertex; brows take the skin's movement under them, eyeballs none
     Dv = D[weld]
     kd = kdtree.KDTree(int(is_skin.sum())); skin_idx = np.nonzero(is_skin)[0]
@@ -198,8 +353,53 @@ def build(body, arm, spec):
         Dv[i] = np.mean([D[weld[j]] for _, j, _ in near], axis=0)
     Dv[is_eye] = 0.0
 
+    if child:
+        K = dict(CHILD); K.update(child)
+        # brows and lashes share a material: whole islands tell them apart (a brow lies above the eye, a lash around it)
+        isle = np.arange(n)
+        ei = np.array([e.vertices[:] for e in me.edges]); own = np.arange(len(first))
+        while True:
+            lo = np.minimum(own[weld[ei[:, 0]]], own[weld[ei[:, 1]]]); was = own.copy()
+            np.minimum.at(own, weld[ei[:, 0]], lo); np.minimum.at(own, weld[ei[:, 1]], lo)
+            if (own == was).all():
+                break
+        isle = own[weld]; is_arch = np.zeros(n, bool); hair = ~is_skin & ~is_eye & (w_head > 0.5)
+        for k in np.unique(isle[hair]):
+            m = hair & (isle == k)
+            is_arch |= m & (co[m][:, 2].mean() > eye_z + 0.012)
+        fwv = np.maximum(smoothstep(0.15, 0.85, w_head), smoothstep(menton[2] - 0.03, menton[2] - 0.008, co[:, 2]) * smoothstep(H0[1] + 0.03, H0[1] - 0.035, co[:, 1]))
+        # the lids' skin: what lies against the eyeballs
+        from mathutils.kdtree import KDTree as Tree
+        balls = np.nonzero(is_eye)[0]; tree = Tree(len(balls))
+        for k, i in enumerate(balls):
+            tree.insert(Vector(co[i]), k)
+        tree.balance()
+        rim = np.array([is_skin[i] and w_head[i] > 0.5 and tree.find(Vector(co[i]))[2] < 0.0032 for i in range(n)])
+        H = child_head(K, co, is_skin, is_eye, is_arch, weld, first, lambda x: neighbour_mean(x) - x, face_w, ear, H0, eye_c, nose, mouth, menton, rim)
+        Dv = Dv * (1 - fwv)[:, None] + H * fwv[:, None]
+        return Dv, {"child": True, "max": round(float(np.linalg.norm(Dv, axis=1).max()), 4), "verts": n}
+
+    # ---- face: the grown-up relief relaxed first ----
+    p0 = co
+    if spec["face_smooth"]:
+        F = P + 0.0
+        cm0 = np.array([H0[0], mouth[1] + 0.004, mouth[2]])
+        lips = np.linalg.norm((P - cm0) * np.array([0.62, 0.5, 1.7]), axis=1)
+        tipd = np.linalg.norm(P - (nose + np.array([0.0, 0.012, 0.0])), axis=1)
+        keep = np.minimum.reduce([smoothstep(0.0165, 0.026, d_eye), smoothstep(0.018, 0.03, lips), smoothstep(0.004, 0.02, tipd)])
+        # below the hairline only (the scalp's triangles are far coarser), and a shrink-free low pass (Taubin)
+        frate = np.where(Wskin, keep * (1 - ear) * face_w * smoothstep(H0[1] + 0.03, H0[1] - 0.03, P[:, 1]) * smoothstep(eye_z + 0.06, eye_z + 0.03, P[:, 2]), 0.0)
+        for _ in range(spec["face_smooth"]):
+            F += (0.6 * frate)[:, None] * (neighbour_mean(F) - F)
+            F -= (0.625 * frate)[:, None] * (neighbour_mean(F) - F)
+        p0 = co + (F - P)[weld] * is_skin[:, None] * spec["face"]
+        for i in np.nonzero(~is_skin & ~is_eye)[0]:            # brows and lashes ride on the skin under them
+            near = kd.find_n(Vector(co[i]), 6)
+            p0[i] = co[i] + np.mean([(F - P)[weld[j]] for _, j, _ in near], axis=0) * spec["face"]
+        Dv += p0 - co
+
     # ---- face: space warps on everything the head carries ----
-    p = co
+    p = p0
     fy = smoothstep(H0[1] + 0.03, H0[1] - 0.035, p[:, 1])            # 1 on the face's front, 0 behind the ears
     hw = np.maximum(smoothstep(0.15, 0.85, w_head), smoothstep(menton[2] - 0.03, menton[2] - 0.008, p[:, 2]) * fy)
     W = np.zeros((n, 3))
@@ -243,7 +443,42 @@ def build(body, arm, spec):
         ci = cand[np.argmin(p[cand, 1])]
         f = falloff(np.linalg.norm(p - p[ci], axis=1), spec["forehead_radius"])
         W += np.array([0.0, -1.0, 0.0]) * (spec["forehead"] * f)[:, None]
+    ax = np.abs(p[:, 0] - H0[0])
+    if spec["head_wide"]:
+        W[:, 0] += (p[:, 0] - H0[0]) * spec["head_wide"] * smoothstep(menton[2] - 0.01, mouth[2] + 0.01, p[:, 2])
+    if spec["bridge"]:
+        # the bridge between the eyes and the tip: a child's profile is a shallow scoop
+        t = smoothstep(eye_z + 0.03, eye_z + 0.004, p[:, 2]) * smoothstep(nose[2] - 0.002, nose[2] + 0.014, p[:, 2])
+        W[:, 1] += spec["bridge"] * t * falloff(ax, 0.02) * fy
+    if spec["face_drop"]:
+        t = smoothstep(eye_z + 0.075, eye_z + 0.02, p[:, 2]) * smoothstep(menton[2] + 0.012, eye_z - 0.02, p[:, 2])
+        W[:, 2] -= spec["face_drop"] * t * fy
+    if spec["round"]:
+        t = falloff(p[:, 2] - (mouth[2] + 0.004), 0.05) * smoothstep(0.018, 0.05, ax) * smoothstep(H0[1] + 0.045, H0[1] - 0.01, p[:, 1])
+        W[:, 0] += (p[:, 0] - H0[0]) * spec["round"] * t
+    if spec["lid_open"]:
+        # upper lids and lashes up off the iris, lower lids a touch down
+        for c in eye_c:
+            d = np.linalg.norm((p - c)[:, [0, 2]] * np.array([0.85, 1.0]), axis=1)
+            up = smoothstep(0.004, 0.011, p[:, 2] - c[2]) - 0.35 * smoothstep(0.005, 0.011, c[2] - p[:, 2])
+            W[:, 2] += spec["lid_open"] * up * falloff(np.clip(d - 0.008, 0, None), 0.02) * fy * ~is_eye
+    if spec["ear_scale"] != 1.0 or spec["ear_in"]:
+        for sx in (1, -1):
+            e = np.nonzero(is_skin & (sx * (p[:, 0] - H0[0]) > 0.066) & (w_head > 0.5) & (np.abs(p[:, 2] - (eye_z - 0.012)) < 0.045))[0]
+            if len(e) < 6:
+                continue
+            tip = p[e[np.argmax(sx * p[e, 0])]]
+            root = np.array([H0[0] + sx * 0.07, tip[1] - 0.012, tip[2] - 0.012])
+            f = smoothstep(0.066, 0.074, sx * (p[:, 0] - H0[0])) * falloff(np.clip(np.linalg.norm((p - tip) * np.array([1, 1, 0.8]), axis=1) - 0.025, 0, None), 0.03)
+            W += (p - root) * ((spec["ear_scale"] - 1) * f)[:, None]
+            W[:, 0] -= (p[:, 0] - root[0]) * spec["ear_in"] * f
     Dv += W * hw[:, None] * spec["face"]
+    if spec["lash_wing"] != 1.0:
+        lash = ~is_skin & ~is_eye & (w_head > 0.5) & (p[:, 2] <= eye_z + 0.008)
+        for c, sx in ((eye_c[0], 1), (eye_c[1], -1)):
+            over = np.clip(sx * (p[:, 0] - c[0]) - 0.013, 0, None) * lash
+            Dv[:, 0] -= sx * over * (1 - spec["lash_wing"]) * spec["face"]
+            Dv[:, 2] -= over * 0.35 * spec["face"]
     # thinner, more level brows (the brow mesh only): an adult's heavy, slanted brow reads as a frown on a small face
     is_brow = ~is_skin & ~is_eye & (p[:, 2] > eye_z + 0.008) & (w_head > 0.5)
     for sx in (1, -1):

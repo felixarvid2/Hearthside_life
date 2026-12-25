@@ -1,10 +1,11 @@
 import { mix, ramp, tau, torsoBones } from './mesh.mjs';
+import { neckTop } from './shirt.mjs';
 
 // A rolled hood is a padded loop draped on the shoulders. Its centre falls
 // down the back and the two ends disappear under the drawstring eyelets.
 export function hood(mesh, s, up) {
   const { f, weight } = s;
-  const h = f ? 1496 : 1559;
+  const h = neckTop(f) - 6;
   const radius = (f ? 98 : 114) + 10 * weight;
   let prev;
   for (let i = 0; i <= 42; i++) {

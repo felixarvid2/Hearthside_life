@@ -393,8 +393,8 @@ async function stepCreator(T) {
     await T.frames(6);
     T.expected.topLabel = (await topCards.nth(topIdx).locator('.cr-thumb-label').innerText()).trim();
     T.check(S, 'clothing: the chosen top is selected', (await topCards.nth(topIdx).getAttribute('aria-checked')) === 'true', T.expected.topLabel);
-    // the top's own colour swatches
-    const colorSw = page.locator('.cr-panel .swatches .swatch[data-id]').first();
+    // the top's own colour swatches (the closed Underwear section above has swatches too)
+    const colorSw = page.locator('.cr-panel .swatches:not(.cr-underwear *) .swatch[data-id]').first();
     if (await colorSw.count()) { await T.tap(colorSw); await T.frames(3); }
     // a top always comes with a bottom (or the person would be bare-legged): wear one if the starting look has none
     const botCards = page.locator('[aria-label="Bottom garments"] .cr-thumb-card');

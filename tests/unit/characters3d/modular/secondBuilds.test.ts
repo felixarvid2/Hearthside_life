@@ -27,6 +27,8 @@ function influences(c: ModularCharacter, name: string): number[] {
 
 const boneX = (c: ModularCharacter, name: string): number => { c.root.updateMatrixWorld(true); return c.bone(name)!.getWorldPosition(new THREE.Vector3()).x; };
 
+const own = (bodyId: string, morph: string) => m.bodies.find((b) => b.id === bodyId)!.shape?.find((s) => s.morph === morph)?.value ?? 0;
+
 describe('second builds', () => {
   it('the manifest is valid and has one more man and one more woman', () => {
     expect(validateManifest(m)).toEqual([]);
@@ -70,7 +72,8 @@ describe('second builds', () => {
     const a = new ModularCharacter(testCache(), m, await loadClips()), b = new ModularCharacter(testCache(), m, await loadClips());
     await a.apply(look({ bodyId }), 'everyday', 'adult');
     await b.apply(look({ bodyId: baseId }), 'everyday', 'adult');
-    for (const v of [...influences(b, 'build2'), ...influences(b, 'face2')]) expect(v).toBe(0);      // the base body is untouched
+    for (const v of influences(b, 'build2')) expect(v).toBe(own(baseId, 'build2'));        // the base body keeps its own share
+    for (const v of influences(b, 'face2')) expect(v).toBe(own(baseId, 'face2'));
     const wide = (c: ModularCharacter) => Math.abs(boneX(c, 'upperarm_l') - boneX(c, 'upperarm_r'));
     expect(wide(a)).toBeLessThan(wide(b) * 0.99);
     const headY = (c: ModularCharacter) => c.bone('Head')!.getWorldPosition(new THREE.Vector3()).y;
@@ -84,7 +87,7 @@ describe('second builds', () => {
   it('a look never sets the stage morphs, and random looks do not roll them', async () => {
     const c = new ModularCharacter(testCache(), m, await loadClips());
     await c.apply(look({ morphs: { build2: 1, face2: 1, young: 1 } }), 'everyday', 'adult');
-    for (const k of ['build2', 'face2', 'young']) for (const v of influences(c, k)) expect(v, k).toBe(0);
+    for (const k of ['build2', 'face2', 'young']) for (const v of influences(c, k)) expect(v, k).toBe(own(look({}).bodyId, k));
     c.dispose();
     const rng = new Rng([11, 22, 33, 44]);
     const picked = new Set<string>();

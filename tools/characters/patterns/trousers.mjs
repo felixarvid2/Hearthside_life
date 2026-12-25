@@ -4,34 +4,34 @@ import { torso } from './shirt.mjs';
 // Hem height, half-width at ankle, upper leg allowance, waistband height.
 // Width is measured across the finished leg, before applying a body morph.
 const styles = {
-  trousers_straight: [121, 82, 13, 1102],
-  jeans_flared: [103, 113, 9, 1096],
+  trousers_straight: [121, 68, 13, 1102],
+  jeans_flared: [103, 100, 9, 1096],
   shorts_mid: [670, 82, 16, 1082],
   bermuda: [570, 87, 19, 1100],
   bike_shorts: [604, 42, 3, 1128],
   capri: [338, 56, 7, 1112],
   cargo_shorts: [580, 97, 23, 1090],
-  chinos: [156, 71, 13, 1097],
-  culottes: [387, 117, 21, 1146],
+  chinos: [156, 60, 13, 1097],
+  culottes: [387, 104, 21, 1146],
   hot_pants: [788, 60, 6, 1054],
-  jeans_low_rise: [117, 67, 9, 1045],
-  jeans_slim: [138, 50, 5, 1105],
-  jeans_straight: [118, 79, 10, 1100],
+  jeans_low_rise: [117, 59, 9, 1045],
+  jeans_slim: [138, 46, 5, 1105],
+  jeans_straight: [118, 65, 10, 1100],
   joggers: [147, 54, 18, 1100],
   leggings: [124, 38, 2, 1140],
   shorts_short: [748, 90, 12, 1082],
   sweatpants: [128, 68, 22, 1110],
   track_pants: [142, 62, 16, 1092],
-  trousers_high: [152, 72, 10, 1165],
-  trousers_wide: [106, 110, 22, 1154],
+  trousers_high: [152, 64, 10, 1165],
+  trousers_wide: [106, 98, 22, 1154],
   trail_cargos: [147, 67, 26, 1092],
   skort: [757, 83, 7, 1072],
-  overalls: [121, 82, 17, 1166],
+  overalls: [121, 70, 17, 1166],
   dungaree_shorts: [697, 81, 19, 1166],
-  bodysuit: [799, 48, 3, 1166],
-  boilersuit: [144, 78, 20, 1166],
-  jumpsuit: [103, 96, 17, 1166],
-  jumpsuit_sleeve: [120, 84, 16, 1166],
+  bodysuit: [799, 42, 3, 1166],
+  boilersuit: [144, 68, 20, 1166],
+  jumpsuit: [103, 88, 17, 1166],
+  jumpsuit_sleeve: [120, 72, 16, 1166],
   romper: [710, 68, 11, 1166],
   tracksuit: [142, 60, 16, 1166],
   star_pyjamas: [156, 56, 17, 1166],
@@ -82,7 +82,7 @@ function legRow(mesh, s, spec, side, h, top) {
   const clearance = ramp(120, 0, distance) * (hem > 300 ? 10 : 4);
   let radial = mix(rx + room, width, end);
   if (wide) radial = mix(width, rx + room, ramp(414, 840, h));
-  if (id === 'jeans_flared') radial = mix(radial, 112 + .026 * (120 - h), fall);
+  if (id === 'jeans_flared') radial = mix(radial, 99 + .026 * (120 - h), fall);
   const sideRoom = radial + shape - pressed + clearance;
   const depth = mix(rz + room, width + 10, end) + shape - pressed + (wide ? 15 * (1 - fall) : 0) + clearance;
   const centre = axis + (f ? -6 : -5) * (slim + young) * upper;

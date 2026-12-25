@@ -1,3 +1,4 @@
+import { keepOutside, settleShoulders, singlet, wrapTorso } from './fitted.mjs';
 import { armBones, drapeBones, clamp, intervals, mix, ramp, round, sample, tau, torsoBones } from './mesh.mjs';
 
 // Each row is [height, half width, back, front] in mm. Bridge the space
@@ -25,7 +26,7 @@ export function torso(s, h) {
   return [
     width + w + waist * (young * 12 + slim * 6) - (seat * 12 + chest * (f ? 3 : 15)) * (slim + young * .65),
     back - w - waist * (young * 31 + slim * 18) + seat * (young * 36 + slim * 29) + chest * slim * 8,
-    front + w + waist * (young * 18 + slim * 11) - chest * (young * (f ? 18 : 8) + slim * 21),
+    front + w + waist * (young * 18 + slim * 11) - chest * (young * (f ? 34 : 14) + slim * 21),
   ];
 }
 
@@ -60,6 +61,9 @@ export function shirtSpec(g, cut, f) {
   return { id, folded, onePiece: slot === 'full', outer, rib, puff, hood, neck, sleeveEnd, ease, hem, open: cut.open_front ?? 0, flare: cut.sleeve_flare ?? 0 };
 }
 
+/** Height of the finished neckline at the side of the neck. */
+export const neckTop = (f) => f ? 1511 : 1580;
+
 const N = 48;
 const armStart = 7, armEnd = 17, rows = 7;
 
@@ -77,7 +81,7 @@ function sleeve(mesh, s, spec, rim, sign) {
     const [y, z, r] = sample(f ? armB : armA, x);
     const wrist = ramp(start, end, x);
     const strength = ramp(f ? 580 : 669, start + 40, x);
-    const shape = f ? 0 : (young * 10 + slim * 19) * (0.25 + .75 * strength);
+    const shape = f ? 0 : (young * 3 + slim * 19) * (0.25 + .75 * strength);
     const band = ramp(cuff + 24, cuff - 2, distance);
     const bell = id === 'sailor_blouse' ? 46 : flare * 1000;
     const extra = ease * (outer ? .44 : .68) + weight * (5 + strength * 6) - shape
@@ -104,12 +108,12 @@ function neckline(spec, s, a) {
   const { f, weight } = s;
   const low = neck === 'scoop' || neck === 'square' || neck === 'v';
   const tall = neck === 'turtle' || neck === 'mock';
-  const r = (f ? 69 : 82) + weight * 6 + (low ? 20 : 0) + (outer ? 14 : rib ? 4 : 0);
+  const r = (f ? 62 : 77) + weight * 6 + (low ? 17 : 0) + (outer ? 13 : rib ? 4 : 0) - (tall ? (f ? 5 : 3) : 0);
   const b = Math.cos(a);
   const fore = Math.max(0, b);
   const v = 1 - Math.abs(Math.sin(a));
-  const dip = neck === 'v' ? (spec.folded ? 74 : spec.id === 'henley' ? 65 : 133) * v : neck === 'scoop' ? 101 * fore : neck === 'square' ? 92 * Math.min(1, fore * 1.95) : 46 * fore;
-  const h = (f ? 1496 : 1559) + (outer ? 13 : 0) + (neck === 'turtle' ? 48 : neck === 'mock' ? 28 : 0);
+  const dip = neck === 'v' ? (spec.folded ? 74 : spec.id === 'henley' ? 65 : 133) * v : neck === 'scoop' ? 104 * fore : neck === 'square' ? 98 * Math.min(1, fore * 1.95) : (f ? 43 : 47) * fore;
+  const h = neckTop(f) + (outer ? 13 : 0) + (neck === 'turtle' ? 48 : neck === 'mock' ? 28 : 0);
   const y = h - (tall ? fore * 13 : (b > 0 ? dip : -b * 14));
   const [, back, front] = torso(s, y);
   const reach = tall ? (f ? 19 : 34) + 10 * weight : front;
@@ -125,9 +129,9 @@ export function shirt(mesh, s, spec) {
   const { id, outer, ease, hem, open, rib, puff, neck } = spec;
   const strapless = neck === 'off';
   const tank = !spec.sleeveEnd && !outer && !strapless;
-  const strap = ['camisole', 'dress_slip', 'sundress', 'halter_top'].includes(id);
   const bottom = f ? 1307 : 1297, shoulder = f ? 1481 : 1540;
-  const start = f ? 190 : 220;
+  const vest = outer && !spec.sleeveEnd;
+  const start = vest ? (f ? 136 : 164) : f ? 190 : 220;
   const slit = open > 0;
   const span = N + (slit ? 1 : 0);
   const band = rib ? 51 : 19;
@@ -139,6 +143,7 @@ export function shirt(mesh, s, spec) {
     const limit = (f ? 1409 : 1460) + (spec.sleeveEnd ? 10 : 0);
     heights.splice(base + 1, rows, limit - 57, limit - 28, limit - 19, limit - 14, limit - 4, limit);
   }
+  if (tank) heights.length = base + 1;
   const last = heights.length - 1;
   const grid = [];
   for (let j = 0; j <= last; j++) {
@@ -160,8 +165,7 @@ export function shirt(mesh, s, spec) {
       }
       const side = i <= N / 2 ? 1 : -1;
       const cut = slit ? (.5 * open * 1000 + 1 + ramp(1230, shoulder, h) * 27) : 0;
-      const reachArm = tank ? ramp(bottom - 76, bottom, h) * .31 * Math.sin(tau * col / (N / 2)) : 0;
-      const a = tau * col / N + clamp(1 - col / armStart) * cut / width + reachArm;
+      const a = tau * col / N + clamp(1 - col / armStart) * cut / width;
       const sine = Math.sin(a), cosine = Math.cos(a);
       const tail = Math.cos(a * 2) * ramp(hem + 110, hem, h) * (rib ? -2 : -7);
       const fold = (1 - t) * (2 + ramp(1190, 1000, h) * 3)
@@ -170,42 +174,28 @@ export function shirt(mesh, s, spec) {
       const x = (width + extra - (f && !outer ? 7 * ramp(1100, 1000, h) : 0)) * round(sine, .93);
       const extension = ramp(1040, 850, h);
       const z = mix(back - extra + (outer ? -7 : 10) * extension, front + extra + 34 * extension, .5 + .5 * round(cosine, .91 - .13 * extension));
-      const [, cy] = neckline(spec, s, a);
+      const [cx, cy, cz] = neckline(spec, s, a);
       // The centre drapes from the collar. The side edge rises to the shoulder.
       const sideT = ramp(0, N / 4, Math.min(col, N / 2 - col));
       const rise = clamp((h - bottom) / (shoulder - bottom));
       const neckY = cy - mix(34, 9, sideT);
-      const summit = Math.min(neckY, shoulder + ease * .38);
+      // A sleeveless edge follows the slope of the shoulder; a sleeve would hold it up.
+      const summit = Math.min(neckY, shoulder + ease * .38 - (vest ? 26 * sideT : 0));
       const y = h + tail + rise * (summit - shoulder);
       let p = [x, y, z];
       if (strapless && j >= base) {
-        p[1] = h - ramp(bottom, heights[last], h) * sine * sine * 16;
-        p[0] += 14 * sine;
-        p[2] += 9 * cosine;
-        p[2] += 18 * Math.max(0, cosine) * ramp(bottom, heights[last], h);
+        p[1] = h - ramp(bottom, heights[last], h) * sine * sine * (f ? 50 : 66);
       } else if (j >= base) {
         const [w, b, d] = torso(s, y);
         const surface = mix(b - extra, d + extra + (outer ? 2 : 0), .5 + .5 * round(cosine, .86));
         const reach = mix(w + extra, start - 6 + weight * 5 + ease * .24, sideT * t);
         p[0] = reach * round(sine, .88);
         p[2] = surface;
-        if (tank) {
-          const shoulder = ramp(f ? 1365 : 1390, f ? 1460 : 1527, y);
-          const edge = (f ? 139 : 174) - (strap ? 21 : 0) - (id === 'tank_racer' && cosine < 0 ? 34 : 0);
-          p[0] = mix(p[0] + 11 * sine, edge * Math.pow(sine, .68), shoulder);
-          p[2] += (1 - shoulder) * Math.sin(2 * a) * 7 + shoulder * cosine * 18;
-          p[1] += (f ? 58 : 66) * (1 - rise) * sine * sine;
-        }
       }
-      if (tank && j < base) {
+      if (tank) {
+        // The side seam climbs towards the underarm.
         const join = ramp(bottom - 120, bottom, h);
-        p[0] += 11 * join * sine;
-        p[1] += (f ? 58 : 66) * join * sine * sine;
-      }
-      if (f && (tank || strapless)) {
-        const armhole = ramp(1190, 1300, h) * ramp(1450, 1350, h) * ramp(0, .66, cosine);
-        p[2] += 22 * armhole * sine;
-        p[0] += 8 * armhole * sine;
+        p[1] += (f ? 52 : 56) * join * sine * sine;
       }
       // Finish the bodice inside the waistband of a one-piece.
       if (spec.onePiece && h < 1195) {
@@ -220,14 +210,20 @@ export function shirt(mesh, s, spec) {
         p[2] += backFit * (13 + s.young * 4);
       }
       p[0] *= side;
-      const binding = strapless ? heights[last] - h : Math.max(30, cy - y);
-      const armEdge = tank && j >= base ? Math.max(0, Math.abs(col - 12) - 5) * 18 : 500;
+      const binding = strapless ? heights[last] - h : Math.max(30, Math.hypot(cx - p[0] * side, cy - p[1], cz - p[2]));
+      const armEdge = tank && j === base ? Math.max(0, Math.abs(col - 12) - 5) * 18 : 500;
       row.push(mesh.vertex(p, drapeBones(f, ...p), 0, dist, binding, slit ? col * width * tau / N : armEdge));
     }
     if (j) mesh.strip(grid[j - 1], row, {
       closed: !slit, skip: (i) => !strapless && j > base && Math.abs(Math.min(i + .5, N - i - .5) - N / 4) < 5,
     });
     grid.push(row);
+  }
+  if (s.young) keepOutside(mesh, s, grid.slice(0, base + 1).flat(), 6);
+  if (strapless) wrapTorso(mesh, s, grid.filter((_, j) => heights[j] > 1200), 7, (y) => ramp(1200, 1290, y));
+  if (tank) {
+    singlet(mesh, s, spec, grid.filter((_, j) => heights[j] > 1225), { front: neckline(spec, s, 0)[1], back: neckline(spec, s, Math.PI)[1] });
+    return;
   }
   let prev = grid[last];
   for (const d of strapless ? [] : [23, 18, 14, 4, 0]) {
@@ -244,7 +240,7 @@ export function shirt(mesh, s, spec) {
         p[0] *= 1.011;
         p[2] += Math.cos(a) * 2;
       }
-      row.push(mesh.vertex(p, torsoBones(f, ...p), 0, p[1] - hem, d, slit ? col * 15 : 500));
+      row.push(mesh.vertex(p, torsoBones(f, ...p), 0, p[1] - hem, d && Math.max(d, Math.hypot(...p.map((c, k) => c - end[k]))), slit ? col * 15 : 500));
     }
     mesh.strip(prev, row, { closed: !slit });
     prev = row;
@@ -261,6 +257,7 @@ export function shirt(mesh, s, spec) {
       sleeve(mesh, s, spec, rim, sign);
     }
   }
+  if (!strapless) settleShoulders(mesh, s, spec, (x) => sample(f ? armB : armA, Math.max(x, f ? 180 : 220)));
 }
 
 // Turned points lie on the front panel. Sample the already fitted rows,

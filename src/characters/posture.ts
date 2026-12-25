@@ -24,7 +24,7 @@ export const POSTURE_ANCHORS = {
     mpfb: { a: { seatHeight: 0.462, seatZ: -0.305 }, b: { seatHeight: 0.461, seatZ: -0.308 } },
     /** The modular (Quaternius Universal Base Characters) bodies: a = ubc_male, b = ubc_female, measured on the skinned
      * meshes in the Sitting_Idle pose (dev/wardrobe.html?keep=1&pose=sit, lowest hip/thigh point and its z). */
-    modular: { a: { seatHeight: 0.467, seatZ: -0.097 }, b: { seatHeight: 0.471, seatZ: -0.175 } },
+    modular: { a: { seatHeight: 0.484, seatZ: -0.082 }, b: { seatHeight: 0.475, seatZ: -0.142 } },
     /** Feet rest on the floor at about this root-space z. */
     feetZ: 0.19,
   },
@@ -41,7 +41,7 @@ export const POSTURE_ANCHORS = {
     /** Arms rest slightly below the back (frame a up to 7 cm), sinking into the mattress. */
     lowestY: -0.11,
     /** The modular bodies in the same pose (lowest hip/thigh point; middle of crown-to-heels). */
-    modular: { a: { backY: -0.071, centerZ: -0.158 }, b: { backY: -0.076, centerZ: -0.146 } },
+    modular: { a: { backY: -0.06, centerZ: -0.16 }, b: { backY: -0.064, centerZ: -0.153 } },
   },
   standing: {
     /** Interaction anchors for standing slots are at the feet (root origin). */
@@ -69,19 +69,19 @@ export const STAGE_LYING: Partial<Record<LifeStage, { backY: number; centerZ: nu
 /** Seat anchors of the modular stage figures (stage proportions on the UBC bodies), per body: a = ubc_male, b = ubc_female. Measured by
  * tests/unit/characters3d/modular/stageAnchors.test.ts (`MEASURE=1` prints them), in world units with the figure's root scale applied. */
 export const MODULAR_STAGE_SEATED: Partial<Record<LifeStage, { a: { seatHeight: number; seatZ: number }; b: { seatHeight: number; seatZ: number } }>> = {
-  baby: { a: { seatHeight: 0.120, seatZ: -0.036 }, b: { seatHeight: 0.113, seatZ: -0.057 } },
-  toddler: { a: { seatHeight: 0.188, seatZ: -0.071 }, b: { seatHeight: 0.179, seatZ: -0.1 } },
-  child: { a: { seatHeight: 0.303, seatZ: -0.08 }, b: { seatHeight: 0.297, seatZ: -0.102 } },
-  teen: { a: { seatHeight: 0.446, seatZ: -0.083 }, b: { seatHeight: 0.446, seatZ: -0.12 } },
-  elder: { a: { seatHeight: 0.448, seatZ: -0.094 }, b: { seatHeight: 0.452, seatZ: -0.178 } },
+  baby: { a: { seatHeight: 0.12, seatZ: -0.029 }, b: { seatHeight: 0.112, seatZ: -0.052 } },
+  toddler: { a: { seatHeight: 0.189, seatZ: -0.071 }, b: { seatHeight: 0.179, seatZ: -0.09 } },
+  child: { a: { seatHeight: 0.305, seatZ: -0.063 }, b: { seatHeight: 0.296, seatZ: -0.097 } },
+  teen: { a: { seatHeight: 0.454, seatZ: -0.064 }, b: { seatHeight: 0.447, seatZ: -0.088 } },
+  elder: { a: { seatHeight: 0.464, seatZ: -0.073 }, b: { seatHeight: 0.456, seatZ: -0.158 } },
 };
 /** Lying anchors of the modular stage figures. */
 export const MODULAR_STAGE_LYING: Partial<Record<LifeStage, { a: { backY: number; centerZ: number }; b: { backY: number; centerZ: number } }>> = {
-  baby: { a: { backY: -0.042, centerZ: -0.178 }, b: { backY: -0.035, centerZ: -0.171 } },
-  toddler: { a: { backY: -0.045, centerZ: -0.155 }, b: { backY: -0.037, centerZ: -0.15 } },
-  child: { a: { backY: -0.041, centerZ: -0.157 }, b: { backY: -0.037, centerZ: -0.149 } },
-  teen: { a: { backY: -0.056, centerZ: -0.144 }, b: { backY: -0.06, centerZ: -0.134 } },
-  elder: { a: { backY: -0.072, centerZ: -0.158 }, b: { backY: -0.077, centerZ: -0.147 } },
+  baby: { a: { backY: -0.039, centerZ: -0.18 }, b: { backY: -0.034, centerZ: -0.175 } },
+  toddler: { a: { backY: -0.042, centerZ: -0.155 }, b: { backY: -0.036, centerZ: -0.152 } },
+  child: { a: { backY: -0.038, centerZ: -0.155 }, b: { backY: -0.038, centerZ: -0.15 } },
+  teen: { a: { backY: -0.057, centerZ: -0.148 }, b: { backY: -0.059, centerZ: -0.141 } },
+  elder: { a: { backY: -0.058, centerZ: -0.161 }, b: { backY: -0.063, centerZ: -0.154 } },
 };
 
 export interface StageOpts {

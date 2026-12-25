@@ -266,17 +266,6 @@ export function smallButton(label: string, iconName: string | undefined, onClick
 // Files and reports
 // ---------------------------------------------------------------------------------------------
 
-/** Offers text as a file download. */
-export function downloadText(filename: string, text: string): void {
-  const blob = new Blob([text], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = h('a', { attrs: { href: url, download: filename } });
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
-}
-
 /** Opens the file picker and resolves with the chosen file's text (null when cancelled or unreadable). */
 export function pickTextFile(accept = '.json,application/json'): Promise<{ name: string; text: string } | null> {
   return new Promise((resolve) => {

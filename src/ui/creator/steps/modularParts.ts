@@ -17,6 +17,7 @@ import type { Swatch } from '../../../content/types';
 import type { OutfitCategory } from '../../../core/types';
 import type { ModularInfo } from '../../../game/api';
 import { h, toggleClass } from '../../kit/dom';
+import { cardGroup } from '../../kit/focus';
 import { icon } from '../../kit/icons';
 import type { CreatorContext } from '../context';
 import { Binder, choiceChips, colorField, hint, percentFormat, section, signedFormat, sliderField } from '../widgets';
@@ -74,7 +75,8 @@ export function modularBodySection(ctx: CreatorContext, info: ModularInfo, b: Bi
       grid.appendChild(c.el);
       return { def, c };
     });
-    b.fn(() => { const id = lookOf(s()).bodyId; for (const { def, c } of cards) c.set(def.id === id); });
+    const syncStop = cardGroup(grid);
+    b.fn(() => { const id = lookOf(s()).bodyId; for (const { def, c } of cards) c.set(def.id === id); syncStop(); });
     out.push(section('Body', grid, hint('The body sets the build. Frames never limit hair, clothing, pronouns or anything else.')));
   }
   const body = m.bodies.find((x) => x.id === lookOf(s()).bodyId);
@@ -112,10 +114,12 @@ export function modularHairSection(ctx: CreatorContext, info: ModularInfo, b: Bi
     grid.appendChild(c.el);
     return { def, c, metaEl, meta };
   });
+  const syncStop = cardGroup(grid);
   b.fn(() => {
     const l = lookOf(s());
     none.set(l.hairId === null);
     for (const x of cards) { x.c.set(l.hairId === x.def.id); const t = x.meta(); x.metaEl.textContent = t; x.metaEl.hidden = !t; }
+    syncStop();
   });
   return section('Hairstyle', styles.length > 0 ? grid : hint('No hairstyles are available for this body yet.'));
 }
@@ -136,6 +140,7 @@ export function modularFacialHairSection(ctx: CreatorContext, info: ModularInfo,
     grid.appendChild(c.el);
     return { def, c, metaEl };
   });
+  const syncStop = cardGroup(grid);
   b.fn(() => {
     const l = lookOf(s());
     none.set(l.facialHairId === null);
@@ -145,6 +150,7 @@ export function modularFacialHairSection(ctx: CreatorContext, info: ModularInfo,
       x.metaEl.textContent = w.length > 0 ? `Replaces ${w.join(', ')}` : '';
       x.metaEl.hidden = w.length === 0;
     }
+    syncStop();
   });
   return section('Facial hair', grid, hint('Facial hair takes the hair colour.'));
 }
@@ -205,7 +211,8 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
       row.appendChild(c.el);
       return { p, c };
     });
-    b.fn(() => { const l = lookOf(s()); for (const { p, c } of cards) c.set(presetWorn(l, category, p)); });
+    const syncStop = cardGroup(row);
+    b.fn(() => { const l = lookOf(s()); for (const { p, c } of cards) c.set(presetWorn(l, category, p)); syncStop(); });
     out.push(section('Outfits', row, hint('A ready-made outfit for this category. Change any piece afterwards.')));
   }
 
@@ -229,9 +236,11 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
       onPick: (c) => ctx.report(s().setModularUnderwear(selected()?.id ?? styles[0]!.id, c)),
       onCommit: () => s().endEdit(),
     }));
+    const syncStop = cardGroup(grid);
     b.fn(() => {
       const id = selected()?.id ?? null;
       for (const c of cards) c.card.set(id === c.id);
+      syncStop();
       colors.hidden = !id;
       grid.style.setProperty('--base-colour', selected()?.color ?? baseColor);
     });
@@ -283,6 +292,7 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
     } }, sample, h('span', null, name, material));
     materials.appendChild(jump);
     const colors = h('div', { class: 'cr-slot-colors' });
+    const syncStop = cardGroup(grid);
     let shown = '';
     let cb = new Binder();
     b.fn(() => {
@@ -297,6 +307,7 @@ export function modularClothingSections(ctx: CreatorContext, info: ModularInfo, 
         x.metaEl.textContent = w.length > 0 ? `Replaces ${w.join(', ')}` : '';
         x.metaEl.hidden = w.length === 0;
       }
+      syncStop();
       const g = worn ? list.find((x) => x.id === worn) : undefined;
       jump.hidden = !g;
       if (g) {

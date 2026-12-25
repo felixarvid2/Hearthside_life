@@ -50,7 +50,9 @@ export function partAllowedForStage(kind: PartKind, id: string, stage: LifeStage
 /** The outfit a person of a stage wears when nothing was chosen (slot -> garment id); null = the manifest's own defaults. */
 const STAGE_OUTFITS: Partial<Record<LifeStage, ModularOutfit>> = {
   baby: { top: 'tshirt_crew', bottom: 'trousers_straight' },
-  toddler: { top: 'tshirt_crew', bottom: 'shorts_mid', shoes: 'sneakers_low' },
+  toddler: { top: 'raglan_tee', bottom: 'shorts_mid', shoes: 'sneakers_low' },
+  child: { top: 'raglan_tee', bottom: 'jeans_straight', shoes: 'sneakers_low' },
+  teen: { top: 'sweatshirt', bottom: 'jeans_straight', shoes: 'sneakers_high' },
 };
 const STAGE_HAIR: Partial<Record<LifeStage, string>> = { baby: 'buzz_cut' };
 

@@ -35,9 +35,9 @@ describe('hair under a hat', () => {
     c.dispose();
   });
 
-  it('every HairDeck hairstyle has the key', async () => {
-    const cards = m.hairstyles.filter((h) => h.source.endsWith('/cards.json'));
-    expect(cards.length).toBe(56);
+  it('every modelled hairstyle has the key', async () => {
+    const cards = m.hairstyles.filter((h) => h.source.startsWith('tools/characters/hair/'));
+    expect(cards.length).toBe(60);
     const c = new ModularCharacter(testCache(), m, await loadClips());
     for (const h of cards.slice(0, 8)) {
       await c.apply(look({ hairId: h.id }), 'everyday', 'adult');

@@ -79,7 +79,7 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
         // Take in tops above a high waist. Otherwise add room across
         // the waistband and follow its curve as the hem settles over it.
         float below = 1.0-smoothstep(uFit.y-0.01,uFit.y+0.086,position.y);
-        float tuck = ${looseHem ? '0.0' : 'below * max(uFit.w,min(1.0,uFit.x))'};
+        float tuck = ${looseHem ? '0.0' : 'below * max(mod(uFit.w,2.0),min(1.0,uFit.x))'};
         vec2 radial = transformed.xz + vec2(0.0,0.02);
         transformed.xz += radial * (${looseHem ? '0.033' : '0.105'} * below - 0.30 * tuck);
         transformed -= objectNormal * 0.007 * min(uFit.x,1.0);` : ''}` : `#include <morphtarget_vertex>
@@ -89,7 +89,7 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
         // Allow for a jacket over the top, and tuck into high waists.
         float hem = 1.0 - smoothstep(1.085,1.23,vCut.y);
         vec2 radial = transformed.xz + vec2(0.0,0.04);
-        transformed.xz += radial * mix(0.065,-0.045,uFit.w) * hem;
+        transformed.xz += radial * mix(0.065,-0.045,mod(uFit.w,2.0)) * hem;
         transformed.xz -= radial * 0.068*min(uFit.x,1.0) * (1.0-smoothstep(0.18,0.29,abs(vCut.x)));
         transformed -= objectNormal * 0.006*min(uFit.x,1.0);` : ''}
         ${slot === 'outer' ? `
@@ -105,6 +105,19 @@ function surface(mat: THREE.Material, body: BodyPresetDef, youth: Youth, style: 
       varying vec3 vCut;
       ${tailored ? 'varying vec4 vSeam;' : ''}
       ${weave ? threads : ''}
+      // Lay a repeat of k cells per metre around the body, or along an arm.
+      // z is the stretch of a cell, so a motif keeps its shape on a full skirt.
+      vec3 laid(float k) {
+        if (${tailored ? 'abs(vSeam.x-1.0) < 0.5' : 'abs(vCut.x) > 0.225 && vCut.y > 1.22'}) {
+          float round = floor(k*0.42+0.5);
+          return vec3(atan(vCut.z+0.04,1.455-vCut.y)*0.1591549*round, abs(vCut.x)*k, 1.0);
+        }
+        vec2 r = vec2(vCut.x,vCut.z+0.035);
+        float top = 0.13*smoothstep(1.36,1.45,vCut.y);
+        r.y = (r.y < 0.0 ? -1.0 : 1.0)*max(abs(r.y),top);
+        float cells = floor(k*0.95+0.5);
+        return vec3(atan(r.x,r.y)*0.1591549*cells, vCut.y*k, clamp(length(r)*6.28318*k/cells,0.7,2.4));
+      }
       float inside(float d) {
         float aa = max(0.0001, fwidth(d)*0.55);
         return 1.0-smoothstep(-aa,aa,d);
@@ -141,7 +154,7 @@ export function setLining(lining: THREE.Vector4, id?: string, color?: THREE.Colo
 
 /** A cotton base layer for children's bibs, straps and open necklines.
  * Draw on exposed skin only, using the existing garment masks. */
-export function lineShirt(mat: THREE.Material, body: BodyPresetDef, youth: Youth, lining: THREE.Vector4, base: THREE.Vector4): void {
+export function lineShirt(mat: THREE.Material, body: BodyPresetDef, youth: Youth, lining: THREE.Vector4, base: THREE.Vector4, fit: THREE.Vector4): void {
   surface(mat, body, youth, 'lining', `
     if ((uYouth > 0.99 || uLining.w > 0.5) && yCut > 0.97 && yCut < 1.62 && xCut < 0.34) {
       float collar = 1.48 + 0.15 * smoothstep(0.022,0.114,xCut);
@@ -163,6 +176,11 @@ export function lineShirt(mat: THREE.Material, body: BodyPresetDef, youth: Youth
       float blush = exp(-dot(cheek,cheek)) * uYouth;
       cloth *= vec3(1.0+0.19*blush,1.0-0.18*blush,1.0-0.11*blush);
       cloth += vec3(0.027,0.004,0.002)*blush;
+    }
+    // The painted top band is only for a bare chest; a singlet shows skin at the sides.
+    if (uFit.w > 1.5 && yCut > 1.2 && yCut < 1.47) {
+      float painted = dot(cloth / max(diffuse, vec3(0.001)),vec3(0.33333));
+      cloth = mix(diffuse*0.72,cloth,smoothstep(0.46,0.6,painted));
     }
     // The source texture contains fixed dark shorts. Replace just that
     // portion with a fitted, opaque cut in the same coordinates as the skin.
@@ -199,7 +217,7 @@ export function lineShirt(mat: THREE.Material, body: BodyPresetDef, youth: Youth
         fabric *= 1.0 - 0.33*inside(fly-0.004)*front*inside(0.91-yCut);
       }
       cloth = mix(skin, fabric, inside(-seam));
-    }`, { layers: { lining, base } });
+    }`, { layers: { lining, base }, fit });
 }
 
 export function tailor(mat: THREE.Material, g: GarmentDef, body: BodyPresetDef, youth: Youth, fit: THREE.Vector4, tailored = false, drape = '', coatHem = { value: 2 }): void {
@@ -229,7 +247,7 @@ export function tailor(mat: THREE.Material, g: GarmentDef, body: BodyPresetDef, 
 // Named designs share programs across colourways and garments on each frame.
 // Distances use the morphed bind pose, before the skeleton bends the sleeves.
 const designs: Record<string, string> = {
-  tshirt_crew: 'ringer', tee_cap: 'ringer', tee_long: 'breton', longsleeve_scoop: 'breton',
+  tee_cap: 'ringer', tee_long: 'breton', longsleeve_scoop: 'breton',
   raglan_tee: 'raglan', rugby_top: 'rugby', polo_like: 'rugby', sweater_crew: 'knit',
   sweatshirt: 'mountain', hoodie_pullover: 'hood', hoodie_up: 'hood',
   romper: 'teddy', dress_tshirt: 'flowers', dress_aline: 'flowers', sundress: 'flowers',
@@ -299,9 +317,9 @@ const patterns: Record<string, string> = {
       cloth = mix(cloth, vec3(0.05,0.022,0.014), inside(dots-0.011));
     }`,
   flowers: `
-    vec2 uv = vec2(vCut.x+0.32*vCut.z,yCut)*9.0;
+    vec3 uv = laid(9.0);
     uv.x += 0.5*mod(floor(uv.y),2.0);
-    vec2 p = fract(uv)-0.5;
+    vec2 p = (fract(uv.xy)-0.5)*vec2(uv.z,1.0);
     float petals = length(p) - 0.165 - 0.049*cos(atan(p.y,p.x)*5.0);
     cloth = mix(cloth, cream, inside(petals));
     cloth = mix(cloth, gold, inside(length(p)-0.073));
@@ -314,9 +332,11 @@ const patterns: Record<string, string> = {
     cloth = mix(cloth, ink, inside(pocket)*0.5 + inside(abs(yCut-1.088)-0.021)*0.68);
     cloth = mix(cloth, cream, inside(abs(pocket)-0.003)*0.68);`,
   check: `
-    vec2 grid = abs(fract(vec2(vCut.x+0.55*vCut.z,yCut)/0.126)-0.5);
-    cloth = mix(cloth,ink,0.42*(inside(grid.x-0.16)+inside(grid.y-0.16)));
-    cloth = mix(cloth,cream,0.48*inside(abs(min(grid.x,grid.y)-0.32)-0.022));`,
+    // Follow the cloth around the body, and along the arm on a sleeve.
+    vec2 grid = abs(fract(laid(10.5).xy)-0.5);
+    cloth = mix(cloth,ink,0.3*(inside(grid.x-0.17)+inside(grid.y-0.17)));
+    float pin = max(inside(abs(grid.x-0.34)-0.018),inside(abs(grid.y-0.34)-0.018));
+    cloth = mix(cloth,cream,0.42*pin);`,
   zip: `
     if (vCut.z > 0.0) {
       cloth = mix(cloth,ink,inside(xCut-0.015));
