@@ -44,6 +44,8 @@ authoring/characters/garments/*/*.blend
 authoring/characters/hair/*/*.blend
 authoring/characters/facial_hair/*/*.blend
 authoring/characters/accessories/*/*.blend
+# the redesigned figures: 120 and 170 MB, over GitHub's limit of 100 MB per file (tools/characters/blender/redesign/README.md)
+authoring/characters/redesign/*.blend
 release-builds/
 
 # graphify knowledge graph: rebuilt locally with `graphify update .`
